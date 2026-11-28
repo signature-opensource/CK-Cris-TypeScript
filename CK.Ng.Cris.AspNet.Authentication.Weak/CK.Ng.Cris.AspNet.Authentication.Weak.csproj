@@ -3,9 +3,9 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.IO.Authentication.Weak" Version="3.0.0-0.uc.4.ci.136" />
+    <PackageReference Include="CK.IO.Authentication.Weak" Version="3.0.0-0.uc.4.ci.137" />
     <!-- The endpoint that serves this form executes the Weak login (same origin). -->
-    <PackageReference Include="CK.Cris.Authentication.Weak" Version="3.0.0-0.uc.4.ci.223" />
+    <PackageReference Include="CK.Cris.Authentication.Weak" Version="3.0.0-0.uc.4.ci.224" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CK.Ng.Cris.AspNet.Authentication\CK.Ng.Cris.AspNet.Authentication.csproj" />
