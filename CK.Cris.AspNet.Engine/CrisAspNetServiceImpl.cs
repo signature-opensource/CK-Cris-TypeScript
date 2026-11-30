@@ -28,7 +28,7 @@ public sealed class CrisAspNetServiceImpl : CSCodeGeneratorType
         foreach( var e in crisDirectory.CrisTypes )
         {
             if( e.Kind is not (CrisPocoKind.Command or CrisPocoKind.CommandWithResult) ) continue;
-            var pocoType = c.GeneratedCode.FindOrCreateAutoImplementedClass( monitor, e.CrisPocoType.FamilyInfo.PocoClass );
+            var pocoType = c.GeneratedCode.FindOrCreateAutoImplementedClass( monitor, c.Assembly.GetPocoStubs().GetPocoClass( e.CrisPocoType ) );
             pocoType.Definition.BaseTypes.Add( new ExtendedTypeName( "CK.Cris.AspNet.CrisAspNetService.ICrisRouteImpl" ) );
             if( routes.Find( e ) is string route )
             {

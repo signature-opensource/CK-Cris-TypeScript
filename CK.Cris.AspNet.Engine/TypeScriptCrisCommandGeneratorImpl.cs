@@ -39,8 +39,8 @@ public sealed partial class TypeScriptCrisCommandGeneratorImpl : ITSCodeGenerato
         foreach( var r in initializer.RegisteredTypes.Values )
         {
             if( r.PocoType is not IPrimaryPocoType p || !typeof( IAbstractCommand ).IsAssignableFrom( p.Type ) ) continue;
-            var family = p.FamilyInfo;
-            var interfaces = family.Interfaces.Select( i => i.PocoInterface ).Concat( family.OtherInterfaces );
+            // All the interfaces of the family: the primary, the secondary and the abstract ones.
+            var interfaces = p.SecondaryTypes.Select( s => s.Type ).Prepend( p.Type ).Concat( p.AllAbstractTypes.Select( a => a.Type ) );
             string? exposure = interfaces.Any( t => t.IsDefined( typeof( PrivateAttribute ), false ) )
                                 ? "[Private]"
                                 : interfaces.Any( t => t.IsDefined( typeof( InternalAttribute ), false ) )

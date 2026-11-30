@@ -85,9 +85,9 @@ sealed partial class CrisRoutes
             foreach( var e in crisDirectory.CrisTypes )
             {
                 if( e.Kind is not (CrisPocoKind.Command or CrisPocoKind.CommandWithResult) ) continue;
-                // The Poco class implements all the interfaces of the family (extensions included).
-                var pocoClass = e.CrisPocoType.FamilyInfo.PocoClass;
-                var matches = declarations.Where( d => d.Key.IsAssignableFrom( pocoClass ) ).ToList();
+                // The Poco class implements all the interfaces of the family (extensions included) and their bases.
+                var familyInterfaces = e.CrisPocoType.SecondaryTypes.Select( s => s.Type ).Prepend( e.CrisPocoType.Type ).ToList();
+                var matches = declarations.Where( d => familyInterfaces.Any( i => d.Key.IsAssignableFrom( i ) ) ).ToList();
                 if( matches.Count == 0 ) continue;
                 var distinct = matches.Select( m => m.Value.Route ).Distinct().ToList();
                 if( distinct.Count > 1 )
