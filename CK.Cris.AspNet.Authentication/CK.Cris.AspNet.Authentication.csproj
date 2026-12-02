@@ -6,7 +6,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Cris.Authentication" Version="3.0.0-0.uc.4.ci.247" />
+    <PackageReference Include="CK.Cris.Authentication" Version="3.0.0-0.uc.4.ci.248" />
     <!-- The CallerPartyFullName of a request: the FullName of the CurrentLocalParty (when the party model is installed). -->
     <PackageReference Include="CK.AppIdentity.Abstractions" Version="3.0.0-0.uc.4.ci.247" />
     <ProjectReference Include="..\CK.Cris.AspNet\CK.Cris.AspNet.csproj" />
