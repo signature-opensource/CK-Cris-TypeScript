@@ -83,7 +83,7 @@ public class HttpAuthenticationTests
 
     // A party (its "HttpEndpoint" feature): the real objects of the packages contribute EnableCrisAuthentication and
     // EnableCris to its endpoint. The identity
-    // configures the "CK-AppIdentity" section.
+    // configures the "AppIdentity" section.
     static async Task<RunningAspNetServer> StartAsync( string? target = null,
                                                        Action<MutableConfigurationSection>? identity = null )
     {

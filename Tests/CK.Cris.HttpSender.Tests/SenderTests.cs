@@ -46,6 +46,7 @@ public class SenderTests
                                                           typeof( CommonPocoJsonSupport ),
                                                           typeof( ApplicationIdentityService ),
                                                           typeof( PartyComponentDirectory ),
+                                                          typeof( AppIdentityConfiguration ),
                                                           typeof( CrisHttpSenderFeatureDriver ),
                                                           // The options of the feature: "Retry".
                                                           typeof( PartyComponentOptionDirectory ),
@@ -205,7 +206,7 @@ public class SenderTests
                                                           typeof( CommonPocoJsonSupport ),
                                                           typeof( ApplicationIdentityService ),
                                                           typeof( PartyComponentDirectory ),
-                                                          typeof( ApplicationIdentityServiceConfiguration ),
+                                                          typeof( AppIdentityConfiguration ),
                                                           typeof( CrisHttpSenderFeatureDriver ),
                                                           // The options of the feature: "Retry".
                                                           typeof( PartyComponentOptionDirectory ),

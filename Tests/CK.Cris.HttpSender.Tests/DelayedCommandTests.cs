@@ -102,6 +102,7 @@ public class DelayedCommandTests
                                            typeof( CommonPocoJsonSupport ),
                                            typeof( ApplicationIdentityService ),
                                            typeof( PartyComponentDirectory ),
+                                           typeof( AppIdentityConfiguration ),
                                            typeof( CrisHttpSenderFeatureDriver ),
                                                           // The options of the feature: "Retry".
                                                           typeof( PartyComponentOptionDirectory ),
