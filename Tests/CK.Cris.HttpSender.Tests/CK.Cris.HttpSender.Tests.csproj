@@ -12,7 +12,7 @@
     <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.4.ci.128" />
     <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc.4.ci.134" />
     <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc.4.ci.117" />
-    <PackageReference Include="CK.AppIdentity.Hosting" Version="3.0.0-0.uc.4.ci.260" />
+    <PackageReference Include="CK.AppIdentity" Version="3.0.0-0.uc.4.ci.260" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc.4.ci.255" />

@@ -103,8 +103,8 @@ static class LocalHelper
         }
         // The retry is opt-in.
         if( retry ) c["AppIdentity:Remotes:Server:CrisHttpSender:Retry"] = "true";
-        callerBuilder.AddApplicationIdentityServiceConfiguration();
         callerBuilder.Services.AddStObjMap( TestHelper.Monitor, map );
+        map.ConfigureHost( callerBuilder );
         var caller = callerBuilder.CKBuild();
         await caller.StartAsync( cancellation );
         return caller;
