@@ -10,17 +10,17 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc-linux.0.ci.145" />
-    <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc-linux.0.ci.146" />
-    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc-linux.0.ci.129" />
-    <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.uc-linux.0.ci.16" />
+    <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc-linux.0.ci.148" />
+    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc-linux.0.ci.130" />
+    <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.uc-linux.0.ci.17" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc-linux.0.ci.5" />
-    <PackageReference Include="CK.Cris.HttpSender" Version="3.0.0-0.uc-linux.0.ci.5" />
+    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc-linux.0.ci.6" />
+    <PackageReference Include="CK.Cris.HttpSender" Version="3.0.0-0.uc-linux.0.ci.6" />
     <!-- This project tests the session commands (the Basic login) and DelayedCommand. -->
-    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.0-0.uc-linux.0.ci.5" />
-    <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.0-0.uc-linux.0.ci.5" />
-    <PackageReference Include="CK.Cris.DelayedCommand" Version="3.0.0-0.uc-linux.0.ci.5" />
+    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.0-0.uc-linux.0.ci.6" />
+    <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.0-0.uc-linux.0.ci.6" />
+    <PackageReference Include="CK.Cris.DelayedCommand" Version="3.0.0-0.uc-linux.0.ci.6" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\CK.Cris.AspNet.Authentication\CK.Cris.AspNet.Authentication.csproj" />
