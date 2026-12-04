@@ -21,7 +21,6 @@
   "resolutions": {
     "@yarnpkg/core": "4.9.1"
   },
-  "dependencies": {},
   "peerDependencies": {
     "axios": "^1.21.1"
   }

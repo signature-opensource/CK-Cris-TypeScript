@@ -1145,7 +1145,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/jest@npm:^30.0.0":
+"@types/jest@npm:^30":
   version: 30.0.0
   resolution: "@types/jest@npm:30.0.0"
   dependencies:
@@ -1978,7 +1978,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "criswebapi@workspace:."
   dependencies:
-    "@types/jest": "npm:^30.0.0"
+    "@types/jest": "npm:^30"
     "@types/node": "npm:^26.6.11"
     "@yarnpkg/sdks": "npm:^3.3.2"
     axios: "npm:^1.21.1"
@@ -1987,6 +1987,8 @@ __metadata:
     jest-util: "npm:^30.5.1"
     ts-jest: "npm:^29.4.15"
     typescript: "npm:=5.4.5"
+  peerDependencies:
+    axios: ^1.21.1
   languageName: unknown
   linkType: soft
 
