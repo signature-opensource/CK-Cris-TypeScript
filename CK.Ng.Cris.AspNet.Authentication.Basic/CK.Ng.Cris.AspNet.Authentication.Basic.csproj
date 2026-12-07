@@ -3,9 +3,9 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.IO.Authentication.Basic" Version="3.0.0-0.uc-linux.0.ci.14" />
+    <PackageReference Include="CK.IO.Authentication.Basic" Version="3.0.0-0.uc-linux" />
     <!-- The endpoint that serves this form executes the Basic login (same origin). -->
-    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.0-0.uc-linux.0.ci.12" />
+    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.0-0.uc-linux" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CK.Ng.Cris.AspNet.Authentication\CK.Ng.Cris.AspNet.Authentication.csproj" />
