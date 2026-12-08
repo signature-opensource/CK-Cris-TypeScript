@@ -11,7 +11,7 @@
   <ItemGroup>
     <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.7.ci.158" />
     <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc.7.ci.159" />
-    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc.7.ci.141" />
+    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc.7.ci.142" />
     <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.uc.7.ci.35" />
   </ItemGroup>
   <ItemGroup>

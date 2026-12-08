@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc.7.ci.159" />
-    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc.7.ci.141" />
+    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc.7.ci.142" />
     <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.0-0.uc.7.ci.26" />
     <PackageReference Include="CK.Cris.Authentication.Weak" Version="3.0.0-0.uc.7.ci.26" />
     <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.0-0.uc.7.ci.26" />
