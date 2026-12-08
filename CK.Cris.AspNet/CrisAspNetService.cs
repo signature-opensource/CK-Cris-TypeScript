@@ -36,7 +36,7 @@ namespace CK.Cris.AspNet;
 [AlsoRegisterType<CrisExecutionContext>]
 // The contribution of the "/.cris" endpoints to the web applications of the host.
 [AlsoRegisterType<CrisAspNetHosting>]
-public sealed class CrisAspNetService : ISingletonAutoService
+public class CrisAspNetService : ISingletonAutoService
 {
     /// <summary>
     /// The default route of the commands: "/.cris".
