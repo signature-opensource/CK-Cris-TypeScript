@@ -91,8 +91,6 @@ public class DelayedCommandTests
 
         var callerConf = TestHelper.CreateDefaultEngineConfiguration();
         callerConf.FirstBinPath.Types.Add( typeof( IDelayedCommand ),
-                                           typeof( IAuthAmbientValues ),
-                                           typeof( ICultureAmbientValues ),
                                            typeof( IFullCommand ),
                                            typeof( IBasicLoginCommand ),
                                            typeof( ILogoutSessionCommand ),

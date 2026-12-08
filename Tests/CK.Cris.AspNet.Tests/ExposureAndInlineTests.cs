@@ -75,7 +75,6 @@ public class ExposureAndInlineTests
                                               typeof( IInternalCommand ),
                                               typeof( IPrivateCommand ),
                                               typeof( ICultureCommand ),
-                                              typeof( ICultureAmbientValues ),
                                               typeof( IBlockingCommand ),
                                               typeof( Handlers ),
                                               typeof( CrisCultureService ),

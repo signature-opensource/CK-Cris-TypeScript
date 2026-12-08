@@ -64,7 +64,6 @@ public class CommandWithCurrentCultureTests
     {
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         configuration.FirstBinPath.Types.Add( typeof( ITestCommand ),
-                                              typeof( ICultureAmbientValues ),
                                               typeof( OneHandler ),
                                               typeof( CrisAspNetService ) );
 
@@ -115,7 +114,6 @@ public class CommandWithCurrentCultureTests
         } );
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         configuration.FirstBinPath.Types.Add( typeof( ITestCommand ),
-                                              typeof( ICultureAmbientValues ),
                                               typeof( OneHandler ),
                                               typeof( CrisAspNetService ) );
 
