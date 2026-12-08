@@ -10,9 +10,9 @@ using System.Text.RegularExpressions;
 namespace CK.Setup.Cris;
 
 /// <summary>
-/// The routes of the commands, computed once per run from the <see cref="CrisRouteAttribute"/> declarations.
-/// It is used by the generated C# (<see cref="CrisAspNetServiceImpl"/>) and by the TypeScript generator, so the
-/// client and the server always agree.
+/// The routes of the commands of an App, computed from the <see cref="CrisRouteAttribute"/> declarations of its types: a
+/// product of the App (<see cref="CrisAspNetServiceEngineAttributeImpl.CreateRoutes"/>). It is used by the generated C#
+/// and by the TypeScript generator, so the client and the server always agree.
 /// </summary>
 sealed partial class CrisRoutes
 {
@@ -29,7 +29,10 @@ sealed partial class CrisRoutes
     public string? Find( CrisType command ) => _routes.GetValueOrDefault( command );
 
     /// <summary>
-    /// Gets the routes of the current run. Null if a declaration is invalid (errors are logged once).
+    /// Gets the routes of the current run for the TypeScript generator: the product of the App (in the services of the
+    /// legacy code generation) when the App has the <see cref="CrisAspNetService"/>, otherwise computed from the types
+    /// of the run (a client without the server side, like an observable watcher). Null if a declaration is invalid
+    /// (errors are logged once).
     /// </summary>
     /// <param name="monitor">The monitor.</param>
     /// <param name="run">The current run.</param>
@@ -37,8 +40,9 @@ sealed partial class CrisRoutes
     /// <returns>The routes or null on error.</returns>
     public static CrisRoutes? Get( IActivityMonitor monitor, IGeneratedBinPath run, ICrisDirectoryServiceEngine crisDirectory )
     {
+        if( run.ServiceContainer.GetService( typeof( CrisRoutes ) ) is CrisRoutes routes ) return routes;
         if( run.Memory.TryGetValue( _key, out var cached ) ) return cached as CrisRoutes;
-        var r = Create( monitor, run, crisDirectory );
+        var r = Create( monitor, run.EngineMap.AllTypesAttributesCache.Values.Select( a => a.Type ), crisDirectory );
         run.Memory[_key] = (object?)r ?? _key;
         return r;
     }
@@ -46,13 +50,19 @@ sealed partial class CrisRoutes
     [GeneratedRegex( @"^/\.cris(/[a-z0-9\-]+)+$" )]
     private static partial Regex RouteRegex();
 
-    static CrisRoutes? Create( IActivityMonitor monitor, IGeneratedBinPath run, ICrisDirectoryServiceEngine crisDirectory )
+    /// <summary>
+    /// Computes the routes of the commands from the <see cref="CrisRouteAttribute"/> declarations of types.
+    /// </summary>
+    /// <param name="monitor">The monitor.</param>
+    /// <param name="types">The types that can declare routes.</param>
+    /// <param name="crisDirectory">The Cris engine service.</param>
+    /// <returns>The routes or null on error.</returns>
+    internal static CrisRoutes? Create( IActivityMonitor monitor, IEnumerable<Type> types, ICrisDirectoryServiceEngine crisDirectory )
     {
         bool success = true;
         var declarations = new Dictionary<Type, (string Route, Type Declarer)>();
-        foreach( var attrCache in run.EngineMap.AllTypesAttributesCache.Values )
+        foreach( var t in types )
         {
-            var t = attrCache.Type;
             foreach( var a in t.GetCustomAttributes<CrisRouteAttribute>( inherit: false ) )
             {
                 if( !typeof( IResourcePackage ).IsAssignableFrom( t ) )

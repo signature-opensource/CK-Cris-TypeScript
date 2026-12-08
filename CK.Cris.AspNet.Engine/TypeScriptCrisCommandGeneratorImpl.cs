@@ -152,7 +152,7 @@ public sealed partial class TypeScriptCrisCommandGeneratorImpl : ITSCodeGenerato
                 // Totally horrible service locator: this is where CK.ReaDI can shine.
                 var currentRun = e.TypeScriptContext.CodeContext.CurrentRun;
                 var crisDirectory = currentRun.ServiceContainer.GetRequiredService<ICrisDirectoryServiceEngine>();
-                // The routes are the ones of the C# side (CrisAspNetServiceImpl). On error, they are logged.
+                // The routes are the ones of the C# side (CrisAspNetServiceEngineAttributeImpl). On error, they are logged.
                 var crisType = crisDirectory.Find( e.PrimaryPocoType );
                 var route = crisType != null ? CrisRoutes.Get( e.Monitor, currentRun, crisDirectory )?.Find( crisType ) : null;
 

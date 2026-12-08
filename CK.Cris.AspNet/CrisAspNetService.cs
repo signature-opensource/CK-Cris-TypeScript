@@ -21,7 +21,7 @@ namespace CK.Cris.AspNet;
 /// A command is accepted only on its route (see <see cref="CrisRouteAttribute"/>): the routes are generated on the commands.
 /// </para>
 /// </summary>
-[ContextBoundDelegation( "CK.Setup.Cris.CrisAspNetServiceImpl, CK.Cris.AspNet.Engine" )]
+[CrisAspNetServiceEngine]
 [SingletonContainerConfiguredService]
 [AlsoRegisterType<CrisDirectory,
                   TypeScriptCrisCommandGenerator,
@@ -36,7 +36,7 @@ namespace CK.Cris.AspNet;
 [AlsoRegisterType<CrisExecutionContext>]
 // The contribution of the "/.cris" endpoints to the web applications of the host.
 [AlsoRegisterType<CrisAspNetHosting>]
-public abstract partial class CrisAspNetService : ISingletonAutoService
+public sealed class CrisAspNetService : ISingletonAutoService
 {
     /// <summary>
     /// The default route of the commands: "/.cris".
@@ -70,10 +70,10 @@ public abstract partial class CrisAspNetService : ISingletonAutoService
     /// <param name="validator">The raw validator service.</param>
     /// <param name="resultFactory">The AspNet result factory.</param>
     /// <param name="errorResultFactory">The Cris error factory.</param>
-    protected CrisAspNetService( PocoDirectory poco,
-                                 RawCrisReceiver validator,
-                                 IPocoFactory<ICrisCallResult> resultFactory,
-                                 IPocoFactory<ICrisResultError> errorResultFactory )
+    public CrisAspNetService( PocoDirectory poco,
+                              RawCrisReceiver validator,
+                              IPocoFactory<ICrisCallResult> resultFactory,
+                              IPocoFactory<ICrisResultError> errorResultFactory )
     {
         _pocoDirectory = poco;
         _validator = validator;
