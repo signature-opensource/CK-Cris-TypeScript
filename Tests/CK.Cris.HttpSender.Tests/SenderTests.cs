@@ -35,6 +35,8 @@ public class SenderTests
         callerEngineConfiguration.FirstBinPath.Types.Add( typeof( IBeautifulWithOptionsCommand ),
                                                           typeof( INakedCommand ),
                                                           typeof( ITotalCommand ),
+                                                          typeof( CK.Auth.IAuthAmbientValues ),
+                                                          typeof( ICultureAmbientValues ),
                                                           typeof( ITotalResult ),
                                                           typeof( IBasicLoginCommand ),
                                                           typeof( ILogoutSessionCommand ),
