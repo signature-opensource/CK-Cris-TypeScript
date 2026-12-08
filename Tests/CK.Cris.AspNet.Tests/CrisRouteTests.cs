@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using Shouldly;
+using System.Linq;
 using System.Threading.Tasks;
 using static CK.Testing.MonitorTestHelper;
 
@@ -127,6 +128,25 @@ public class CrisRouteTests
         (await PostAsync( "/.cris/admin", plain )).ShouldContain( "must be sent to \\u0027/.cris\\u0027" );
         (await PostAsync( "/.cris/admin/sub", admin )).ShouldContain( "must be sent to \\u0027/.cris/admin\\u0027" );
         Handlers.Called.ShouldBe( 2 );
+    }
+
+    [Test]
+    public async Task the_route_of_a_command_is_in_the_description_of_the_App_Async()
+    {
+        var configuration = TestHelper.CreateDefaultEngineConfiguration();
+        configuration.FirstBinPath.Types.Add( typeof( IAdminCommand ),
+                                              typeof( IPlainCommand ),
+                                              typeof( Handlers ),
+                                              typeof( AdminPackage ),
+                                              typeof( CrisAspNetService ) );
+        var result = await configuration.RunSuccessfullyAsync();
+        var cris = result.FirstBinPath.Description.Find( "Cris" ).ShouldNotBeNull();
+        var commands = cris.Content["Commands"]!.AsArray();
+        commands.Single( c => (string?)c!["Name"] == typeof( IAdminCommand ).ToCSharpName() )!["Route"]!.GetValue<string>().ShouldBe( "/.cris/admin" );
+        // The default route is always written.
+        commands.Single( c => (string?)c!["Name"] == typeof( IPlainCommand ).ToCSharpName() )!["Route"]!.GetValue<string>().ShouldBe( "/.cris" );
+        cris.Markdown.ShouldContain( "| Command | Exposure | Handler | Route |" );
+        cris.Markdown.ShouldContain( "| `/.cris/admin` |" );
     }
 
     [Test]
