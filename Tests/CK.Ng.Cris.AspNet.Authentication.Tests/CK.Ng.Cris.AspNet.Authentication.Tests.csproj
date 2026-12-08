@@ -6,7 +6,7 @@
   <ItemGroup>
     <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc.7.ci.157" />
     <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc.7.ci.138" />
-    <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.0-0.uc.7.ci.19" />
+    <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.0-0.uc.7.ci.20" />
     <PackageReference Include="CK.TS.Angular.Engine" Version="4.0.0-0.uc.2.ci.19" />
     <PackageReference Include="CK.Testing.NUnit" Version="18.0.0-0.uc.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
