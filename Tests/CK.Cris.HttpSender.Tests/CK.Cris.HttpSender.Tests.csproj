@@ -4,23 +4,23 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Testing.NUnit" Version="18.0.0-0.uc-linux" />
+    <PackageReference Include="CK.Testing.NUnit" Version="18.0.0-0.uc.2.ci.12" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="6.3.1" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc-linux.0.ci.155" />
-    <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc-linux.0.ci.158" />
-    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc-linux.0.ci.139" />
-    <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.uc-linux.0.ci.33" />
+    <PackageReference Include="CK.Testing.Engine" Version="37.0.0-0.uc.7.ci.156" />
+    <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.0-0.uc.7.ci.159" />
+    <PackageReference Include="CK.Testing.Engine.TypeScript" Version="4.0.0-0.uc.7.ci.140" />
+    <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.uc.7.ci.34" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc-linux.0.ci.15" />
-    <PackageReference Include="CK.Cris.HttpSender" Version="3.0.0-0.uc-linux.0.ci.15" />
+    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.0-0.uc.7.ci.16" />
+    <PackageReference Include="CK.Cris.HttpSender" Version="3.0.0-0.uc.7.ci.16" />
     <!-- This project tests the session commands (the Basic login) and DelayedCommand. -->
-    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.0-0.uc-linux.0.ci.15" />
-    <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.0-0.uc-linux.0.ci.15" />
-    <PackageReference Include="CK.Cris.DelayedCommand" Version="3.0.0-0.uc-linux.0.ci.15" />
+    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.0-0.uc.7.ci.16" />
+    <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.0-0.uc.7.ci.16" />
+    <PackageReference Include="CK.Cris.DelayedCommand" Version="3.0.0-0.uc.7.ci.16" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\CK.Cris.AspNet.Authentication\CK.Cris.AspNet.Authentication.csproj" />

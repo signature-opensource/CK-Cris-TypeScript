@@ -19,8 +19,8 @@
         packages.
     -->
   <ItemGroup>
-    <PackageReference Include="CK.Cris" Version="3.0.0-0.uc-linux.0.ci.17" />
-    <PackageReference Include="CK.TypeScript" Version="4.0.0-0.uc-linux.0.ci.139" />
+    <PackageReference Include="CK.Cris" Version="3.0.0-0.uc.7.ci.18" />
+    <PackageReference Include="CK.TypeScript" Version="4.0.0-0.uc.7.ci.140" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="MSBuild/CK.Cris.TypeScript.targets">
