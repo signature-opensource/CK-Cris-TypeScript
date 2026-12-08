@@ -1,3 +1,4 @@
+using CK.CodeGen;
 using CK.Core;
 using CK.Cris;
 using CK.Cris.AspNet;
@@ -50,7 +51,7 @@ sealed class CrisAspNetServiceEngineAttributeImpl : EngineAttributeImpl<ICachedT
         {
             if( e.Kind is not (CrisPocoKind.Command or CrisPocoKind.CommandWithResult) ) continue;
             var pocoType = app.Code.Global.FindOrCreateAutoImplementedClass( monitor, map.PocoStubs.GetPocoClass( e.CrisPocoType ) );
-            pocoType.Definition.BaseTypes.Add( new CK.CodeGen.ExtendedTypeName( "CK.Cris.AspNet.CrisAspNetService.ICrisRouteImpl" ) );
+            pocoType.Definition.BaseTypes.Add( new ExtendedTypeName( "CK.Cris.AspNet.CrisAspNetService.ICrisRouteImpl" ) );
             if( routes.Find( e ) is string route )
             {
                 pocoType.Append( "string? CK.Cris.AspNet.CrisAspNetService.ICrisRouteImpl.CrisRoute => " ).AppendSourceString( route ).Append( ";" ).NewLine();
