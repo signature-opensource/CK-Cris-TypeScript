@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\CK.Cris.AspNet.Engine\CK.Cris.AspNet.Engine.csproj" />
+    <ProjectReference Include="..\..\CK.Cris.WebApi\CK.Cris.WebApi.csproj" />
   </ItemGroup>
 </Project>

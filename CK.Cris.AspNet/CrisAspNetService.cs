@@ -99,6 +99,12 @@ public class CrisAspNetService : ISingletonAutoService
     /// in a scope built from them (see <see cref="CrisExecutionContext.ExecuteRootCommandInlineAsync"/>).
     /// </para>
     /// <para>
+    /// Under "/.cris", a command is accepted only on its route (see <see cref="CrisRouteAttribute"/>). A request whose path
+    /// is outside "/.cris" comes from a route that the host mapped (see CK.Cris.WebApi): it stands for the
+    /// <see cref="DefaultRoute"/>, so a command that has a declared route is refused. Such a request is not handled by what
+    /// protects "/.cris": the host is in charge of the caller.
+    /// </para>
+    /// <para>
     /// Any specific input processing or pre processing can be done by the <paramref name="reader"/> function.
     /// Output of the <see cref="ICrisCallResult"/> MUST use the returned TypeFilterName.
     /// </para>
@@ -146,7 +152,10 @@ public class CrisAspNetService : ISingletonAutoService
                 Throw.DebugAssert( readResult.Command != null );
                 // A command is accepted only on its route, and a route accepts only its commands.
                 var expected = GetRoute( readResult.Command );
-                var path = request.Path == _netRoute ? DefaultRoute : request.Path;
+                // Outside "/.cris" (a route mapped by the host, see CK.Cris.WebApi), the request stands for the default route.
+                var path = request.Path == _netRoute || !request.Path.StartsWithSegments( DefaultRoute )
+                            ? DefaultRoute
+                            : request.Path;
                 if( path != expected )
                 {
                     var refused = $"Command '{readResult.Command.CrisPocoModel.PocoName}' must be sent to '{expected}'.";
