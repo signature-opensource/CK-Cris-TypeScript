@@ -72,6 +72,10 @@ public sealed class FullCommandService : ISingletonAutoService
 [TestFixture]
 public class DelayedCommandTests
 {
+    // The ExecutionDate of a delayed command must still be in the future when the server receives it: a short
+    // delay makes the test fail on a loaded machine (a World build).
+    static readonly TimeSpan _executionDelay = TimeSpan.FromSeconds( 2 );
+
     IStObjMap _serverMap = null!;
     IStObjMap _callerMap = null!;
 
@@ -150,13 +154,15 @@ public class DelayedCommandTests
         // Delayed command now. It requires a Normal authentication: without the ActorId, it is refused.
         var delayed = callerPoco.Create<IDelayedCommand>();
         delayed.Command = fullCommand;
-        delayed.ExecutionDate = DateTime.UtcNow.AddMilliseconds( 150 );
+        delayed.ExecutionDate = DateTime.UtcNow.Add( _executionDelay );
         var anonymous = await sender.SendAsync( TestHelper.Monitor, delayed, cancellationToken: cancellation );
         anonymous.Result.ShouldBeAssignableTo<ICrisResultError>().ShouldNotBeNull().IsValidationError.ShouldBeTrue( "Its ActorId is not the authenticated actor." );
         FullCommandService.MessageCount.ShouldBe( 1, "Nothing has been stored." );
         delayed.ActorId = loginAlbert.Info.UnsafeActor.ActorId;
 
         FullCommandService.ClearMessage();
+        // The date is set again: the refused send above may have consumed the delay.
+        delayed.ExecutionDate = DateTime.UtcNow.Add( _executionDelay );
         await sender.SendOrThrowAsync( TestHelper.Monitor, delayed, cancellationToken: cancellation );
         while( FullCommandService.MessageCount < 2 )
         {
@@ -165,7 +171,7 @@ public class DelayedCommandTests
         FullCommandService.MessageAt( 0 ).ShouldMatch( "n°1-Albert-Albert-the-device-en-.*" );
         FullCommandService.MessageAt( 1 ).ShouldBe( "EVENT: n°1" );
 
-        delayed.ExecutionDate = DateTime.UtcNow.AddMilliseconds( 150 );
+        delayed.ExecutionDate = DateTime.UtcNow.Add( _executionDelay );
         fullCommand.DeviceId = "not-the-device-id";
         var executedCommand = await sender.SendAsync( TestHelper.Monitor, delayed, cancellationToken: cancellation );
 
@@ -179,7 +185,7 @@ public class DelayedCommandTests
         await sender.SendOrThrowAsync( TestHelper.Monitor, callerPoco.Create<ILogoutSessionCommand>(), cancellationToken: cancellation );
 
         // No more allowed.
-        delayed.ExecutionDate = DateTime.UtcNow.AddMilliseconds( 150 );
+        delayed.ExecutionDate = DateTime.UtcNow.Add( _executionDelay );
         executedCommand = await sender.SendAsync( TestHelper.Monitor, delayed, cancellationToken: cancellation );
         error = executedCommand.Result as ICrisResultError;
         Throw.DebugAssert( error is not null );
