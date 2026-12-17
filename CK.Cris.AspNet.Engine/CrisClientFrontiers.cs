@@ -34,7 +34,7 @@ public sealed class CrisClientFrontiers
     /// The protocol of "/.cris", in the type set of every client: the call result, its error, the ambient values and their
     /// collect command.
     /// </summary>
-    public static IReadOnlyList<Type> ProtocolTypes { get; } = [typeof( ICrisCallResult ), typeof( ICrisResultError ), typeof( IAmbientValues ), typeof( IAmbientValuesCollectCommand )];
+    public static IReadOnlyList<Type> ProtocolTypes { get; } = new[] { typeof( ICrisCallResult ), typeof( ICrisResultError ), typeof( IAmbientValues ), typeof( IAmbientValuesCollectCommand ) };
 
     readonly IReadOnlyDictionary<string, CrisClientFrontier> _clients;
 
