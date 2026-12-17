@@ -31,7 +31,8 @@ public class CrisAspNetAuthenticationPackage : TypeScriptPackage { }
 - A command that matches no declared route is posted to "/.cris" (`CrisAspNetService.DefaultRoute`).
 - A command that matches two different routes is an error: there is no priority.
 
-The routes are computed by the engine and generated on the commands (`CrisAspNetService.ICrisRouteImpl`):
+The attribute brings the `CrisAspNetService` that serves the route (`[AlsoRegisterType]`): an App that declares a route
+has its endpoint. The routes are computed by the engine and generated on the commands (`CrisAspNetService.ICrisRouteImpl`):
 `CrisAspNetService.GetRoute` gives the route of a command. The TypeScript generator uses the same routes.
 
 ## The TypeScript of the commands

@@ -40,9 +40,10 @@ public abstract class CrisRouteAttribute : Attribute
 
 /// <summary>
 /// Declares the route of the commands that extend the command part <typeparamref name="T"/>.
-/// See <see cref="CrisRouteAttribute"/>.
+/// See <see cref="CrisRouteAttribute"/>. A route is served by the <see cref="CrisAspNetService"/>: the attribute brings it.
 /// </summary>
 /// <typeparam name="T">The command part.</typeparam>
+[AlsoRegisterType<CrisAspNetService>]
 public sealed class CrisRouteAttribute<T> : CrisRouteAttribute where T : ICommandPart
 {
     /// <summary>
