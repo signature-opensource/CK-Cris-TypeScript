@@ -10,9 +10,9 @@ namespace CK.Setup.Cris;
 
 /// <summary>
 /// The engine of <see cref="CrisAspNetService"/> (through its <see cref="CrisAspNetServiceEngineAttribute"/>), in every
-/// App that contains it: computes the routes of the commands (<see cref="CrisRoutes"/>), gives them to the TypeScript
-/// generator (<see cref="LegacyServices"/>), sets them in the description of the commands (<see cref="CrisDescription"/>)
-/// and generates the <see cref="CrisAspNetService.ICrisRouteImpl"/> on the commands.
+/// App that contains it: computes the routes of the commands (<see cref="CrisRoutes"/>, that the TypeScript generator
+/// takes), sets them in the description of the commands (<see cref="CrisDescription"/>) and generates the
+/// <see cref="CrisAspNetService.ICrisRouteImpl"/> on the commands.
 /// </summary>
 [ReaDI]
 sealed class CrisAspNetServiceEngineAttributeImpl : EngineAttributeImpl<ICachedType, CrisAspNetServiceEngineAttribute>
@@ -40,12 +40,6 @@ sealed class CrisAspNetServiceEngineAttributeImpl : EngineAttributeImpl<ICachedT
             description.Get( e )["Route"] = routes.Find( e ) ?? CrisAspNetService.DefaultRoute.Value;
         }
     }
-
-    /// <summary>
-    /// The TypeScript generator (a legacy code generator) takes the routes from its services.
-    /// </summary>
-    [ReaDI]
-    public void Publish( AppGenContext app, CrisRoutes routes, LegacyServices services ) => services.Add( routes );
 
     /// <summary>
     /// Generates the <see cref="CrisAspNetService.ICrisRouteImpl"/> on the Poco classes of the commands, with their

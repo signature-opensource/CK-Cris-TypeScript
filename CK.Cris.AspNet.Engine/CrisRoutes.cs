@@ -16,7 +16,6 @@ namespace CK.Setup.Cris;
 /// </summary>
 sealed partial class CrisRoutes
 {
-    static readonly object _key = new object();
     readonly Dictionary<CrisType, string> _routes;
 
     CrisRoutes( Dictionary<CrisType, string> routes ) => _routes = routes;
@@ -27,25 +26,6 @@ sealed partial class CrisRoutes
     /// <param name="command">The command.</param>
     /// <returns>The declared route or null.</returns>
     public string? Find( CrisType command ) => _routes.GetValueOrDefault( command );
-
-    /// <summary>
-    /// Gets the routes of the current run for the TypeScript generator: the product of the App (in the services of the
-    /// legacy code generation) when the App has the <see cref="CrisAspNetService"/>, otherwise computed from the types
-    /// of the run (a client without the server side, like an observable watcher). Null if a declaration is invalid
-    /// (errors are logged once).
-    /// </summary>
-    /// <param name="monitor">The monitor.</param>
-    /// <param name="run">The current run.</param>
-    /// <param name="crisDirectory">The Cris engine service.</param>
-    /// <returns>The routes or null on error.</returns>
-    public static CrisRoutes? Get( IActivityMonitor monitor, IGeneratedBinPath run, ICrisDirectoryServiceEngine crisDirectory )
-    {
-        if( run.ServiceContainer.GetService( typeof( CrisRoutes ) ) is CrisRoutes routes ) return routes;
-        if( run.Memory.TryGetValue( _key, out var cached ) ) return cached as CrisRoutes;
-        var r = Create( monitor, run.EngineMap.AllTypesAttributesCache.Values.Select( a => a.Type ), crisDirectory );
-        run.Memory[_key] = (object?)r ?? _key;
-        return r;
-    }
 
     [GeneratedRegex( @"^/\.cris(/[a-z0-9\-]+)+$" )]
     private static partial Regex RouteRegex();

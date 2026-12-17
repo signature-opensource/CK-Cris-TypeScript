@@ -17,7 +17,7 @@ using static CK.Testing.MonitorTestHelper;
 namespace CK.Cris.AspNet.Tests;
 
 /// <summary>
-/// The TypeFilterName of a "/.cris" request selects the type set of a TypeScript configuration: only its
+/// The TypeFilterName of a "/.cris" request selects the type set of a TypeScript client: only its
 /// commands can be received.
 /// </summary>
 [TestFixture]
@@ -50,18 +50,12 @@ public class TypeFilterTests
                                               typeof( IOtherFilteredCommand ),
                                               typeof( Handlers ),
                                               typeof( CrisAspNetService ) );
-        // The default "TypeScript" configuration exchanges the IPlainFilteredCommand.
-        var ts = configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath, typeof( IPlainFilteredCommand ) );
-        ts.IntegrationMode = CKGenIntegrationMode.None;
-        // The "TypeScriptOther" configuration exchanges the IOtherFilteredCommand.
-        var other = new TypeScriptBinPathAspectConfiguration
-        {
-            TargetProjectPath = targetProjectPath.RemoveLastPart().AppendPart( targetProjectPath.LastPart + "_Other" ),
-            IntegrationMode = CKGenIntegrationMode.None,
-            TypeFilterName = "TypeScriptOther"
-        };
-        other.Types.Add( typeof( IOtherFilteredCommand ), null );
-        ts.AddOtherConfiguration( other );
+        // The default client ("TypeScript") exchanges the IPlainFilteredCommand.
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath, typeof( IPlainFilteredCommand ) );
+        // The "Other" client ("TypeScriptOther") exchanges the IOtherFilteredCommand.
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( "Other",
+                                                                        targetProjectPath.RemoveLastPart().AppendPart( targetProjectPath.LastPart + "_Other" ),
+                                                                        typeof( IOtherFilteredCommand ) );
         // A party: the "HttpEndpoint" feature serves the endpoint.
         // Its assembly is in the bin folder of the tests.
         configuration.FirstBinPath.Path = TestHelper.BinFolder;

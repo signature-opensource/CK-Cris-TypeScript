@@ -6,14 +6,11 @@
   </PropertyGroup>
   <ItemGroup>
     <!--
-          This CK.Cris.AspNet.Engine directly implements the TypeScriptCrisCommandGeneratorImpl to avoid another (quite small) assembly.
-
-          Note that Cris TypeScript generation requires:
-          - the TypeScriptAspect is declared and one or more <TypeScript><OutuptPath>...</OutuptPath></TypeScript> is defined in the BinPathConfiguration.
-          - AND the CK.Cris.TypeScript must be referenced.
+          This CK.Cris.AspNet.Engine implements the TypeScriptCrisCommandGeneratorImpl: the TypeScript of the Cris commands, in the
+          TypeScript clients that have the TypeScriptCrisCommandGenerator (of CK.Cris.AspNet) in their type set.
     -->
     <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.1-0.configurator.1" />
-    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.1-0.configurator.1" />
+    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.1-0.configurator.1.ci.11" />
     <ProjectReference Include="..\CK.Cris.AspNet\CK.Cris.AspNet.csproj" />
   </ItemGroup>
 </Project>

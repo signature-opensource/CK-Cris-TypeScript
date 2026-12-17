@@ -2,9 +2,10 @@ using CK.CodeGen;
 using CK.Core;
 using CK.Cris;
 using CK.Cris.AmbientValues;
+using CK.Engine.ReaDI;
 using CK.Setup.Cris;
+using CK.TypeCache;
 using CK.TypeScript.CodeGen;
-using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
@@ -13,21 +14,35 @@ using System.Linq;
 namespace CK.Setup;
 
 /// <summary>
-/// Implements <see cref="TypeScriptCrisCommandGenerator"/>.
+/// Implements <see cref="TypeScriptCrisCommandGenerator"/>: the TypeScript of the Cris commands, in the TypeScript clients
+/// that have it in their type set.
 /// </summary>
-public sealed partial class TypeScriptCrisCommandGeneratorImpl : ITSCodeGeneratorFactory
+[ReaDI]
+sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<ICachedType, TypeScriptCrisCommandGeneratorEngineAttribute>
 {
-    ITSCodeGenerator? ITSCodeGeneratorFactory.CreateTypeScriptGenerator( IActivityMonitor monitor, ITypeScriptContextInitializer initializer )
+    /// <summary>
+    /// Adds the Cris code generator to the global generators of the TypeScript client.
+    /// </summary>
+    /// <param name="monitor">The monitor.</param>
+    /// <param name="target">The TypeScript client.</param>
+    /// <param name="initializer">The initializer of its TypeScript context.</param>
+    /// <param name="crisDirectory">The Cris types of the App.</param>
+    /// <param name="routes">The routes of the commands (the ones of the <see cref="CK.Cris.AspNet.CrisAspNetService"/>).</param>
+    [ReaDI]
+    public void AddCrisGenerator( IActivityMonitor monitor,
+                                  TypeScriptGenContext target,
+                                  TypeScriptInitializer initializer,
+                                  ICrisDirectoryServiceEngine crisDirectory,
+                                  CrisRoutes routes )
     {
-        if( !CheckOnlyPublicCommands( monitor, initializer ) ) return null;
+        if( !CheckOnlyPublicCommands( monitor, initializer ) ) return;
         if( initializer.EnsureRegister( monitor, typeof( ICrisCallResult ), mustBePocoType: true )
                && initializer.EnsureRegister( monitor, typeof( ICrisResultError ), mustBePocoType: true )
                && initializer.EnsureRegister( monitor, typeof( IAmbientValues ), mustBePocoType: true )
                && initializer.EnsureRegister( monitor, typeof( IAmbientValuesCollectCommand ), mustBePocoType: true ) )
         {
-            return new CodeGen();
+            initializer.AddGlobalGenerator( new CodeGen( crisDirectory, routes ) );
         }
-        return null;
     }
 
     // The TypeScript type set is what a front application sends: an [Internal] or [Private] command never belongs to it
@@ -57,6 +72,8 @@ public sealed partial class TypeScriptCrisCommandGeneratorImpl : ITSCodeGenerato
 
     sealed class CodeGen : ITSCodeGenerator
     {
+        readonly ICrisDirectoryServiceEngine _crisDirectory;
+        readonly CrisRoutes _routes;
         TypeScriptFile? _modelFile;
         // These are defined in Cris/Model.ts.
         // OnResolveType returns theses parts for the implementation (they are implemented by design).
@@ -75,6 +92,12 @@ public sealed partial class TypeScriptCrisCommandGeneratorImpl : ITSCodeGenerato
         // => But this is NOT easy. Postponed for the moment: the AmbientValues is currently exposed
         // as a ___a field by the CrisEndpoint and this is bad...
         //
+
+        public CodeGen( ICrisDirectoryServiceEngine crisDirectory, CrisRoutes routes )
+        {
+            _crisDirectory = crisDirectory;
+            _routes = routes;
+        }
 
         bool ITSCodeGenerator.StartCodeGeneration( IActivityMonitor monitor, TypeScriptContext context )
         {
@@ -149,12 +172,9 @@ public sealed partial class TypeScriptCrisCommandGeneratorImpl : ITSCodeGenerato
                 }
                 e.PocoTypePart.File.Imports.ImportFromFile( EnsureCrisCommandModel( e.Monitor, e.TypeScriptContext ), "CommandModel" );
 
-                // Totally horrible service locator: this is where CK.ReaDI can shine.
-                var currentRun = e.TypeScriptContext.CodeContext.CurrentRun;
-                var crisDirectory = currentRun.ServiceContainer.GetRequiredService<ICrisDirectoryServiceEngine>();
-                // The routes are the ones of the C# side (CrisAspNetServiceEngineAttributeImpl). On error, they are logged.
-                var crisType = crisDirectory.Find( e.PrimaryPocoType );
-                var route = crisType != null ? CrisRoutes.Get( e.Monitor, currentRun, crisDirectory )?.Find( crisType ) : null;
+                // The routes are the ones of the C# side (CrisAspNetServiceEngineAttributeImpl).
+                var crisType = _crisDirectory.Find( e.PrimaryPocoType );
+                var route = crisType != null ? _routes.Find( crisType ) : null;
 
                 var top = e.PocoTypePart.File.Body.CreatePart( top: true );
                 top.Append( "class MyCommandModel extends CommandModel<" ).Append( e.TSGeneratedType.TypeName ).Append( "> {" ).NewLine();
@@ -180,7 +200,7 @@ public sealed partial class TypeScriptCrisCommandGeneratorImpl : ITSCodeGenerato
                     Throw.DebugAssert( f.TSField.PocoField is IPrimaryPocoField );
                     var pocoField = (IPrimaryPocoField)f.TSField.PocoField;
                     // No need to test non nullable properties: ubiquitous values are nullable.
-                    if( pocoField.Type.IsNullable && crisDirectory.IsAmbientServiceValueField( pocoField ) )
+                    if( pocoField.Type.IsNullable && _crisDirectory.IsAmbientServiceValueField( pocoField ) )
                     {
                         // Documents it.
                         f.DocumentationExtension = b => b.AppendLine( "(This is a AmbientService Value.)", startNewLine: true );
@@ -464,7 +484,7 @@ public sealed partial class TypeScriptCrisCommandGeneratorImpl : ITSCodeGenerato
                 // If there is no Json serialization, we skip the HttpEndpoint as it uses the CTSType.
                 if( context.PocoCodeGenerator.CTSTypeSystem != null )
                 {
-                    GenerateCrisHttpEndpoint( e.Monitor, _modelFile, crisEndpoint, context.PocoCodeGenerator.CTSTypeSystem.CTSType, context.BinPathConfiguration.TypeFilterName );
+                    GenerateCrisHttpEndpoint( e.Monitor, _modelFile, crisEndpoint, context.PocoCodeGenerator.CTSTypeSystem.CTSType, context.Configuration.TypeFilterName );
                 }
             }
         }
