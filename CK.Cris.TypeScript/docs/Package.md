@@ -1,4 +1,3 @@
-Extends the TypeScript code of the IPoco for the Cris commands: each command gets its `CommandModel`.
+**Deprecated: replaced by `CK.Cris.AspNet`** ([documentation](https://github.com/signature-opensource/CK-Cris-TypeScript/blob/stable/CK.Cris.AspNet/README.md)).
 
-`TypeScriptCrisCommandGenerator` triggers the generation; its implementation is in CK.Cris.AspNet.Engine. The
-generation runs when the TypeScript aspect is configured (CK.TypeScript.Engine).
+This package is a tombstone: a project that depends on it fails to build (`CKDEPRECATED`).
