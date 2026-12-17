@@ -52,7 +52,14 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
                                        $"the Cris frontier of the client '{name}'",
                                        p => $"Add \"*, {p.Type.Assembly.GetName().Name}\" (or the type) to the \"{CrisClientAppBuilderContributor.FeatureName}:{CrisClientAppBuilderContributor.FrontierKey}\" of the client '{name}'." );
         bool success = true;
-        foreach( var t in CrisClientFrontiers.ProtocolTypes ) success &= initializer.EnsureRegister( monitor, t, mustBePocoType: true );
+        // The protocol types that the App has (UserMessageLevel is a Poco type only when a package registers it).
+        foreach( var t in CrisClientFrontiers.ProtocolTypes )
+        {
+            if( frontier.TypeSet.TypeSystem.FindByType( t ) is IPocoType p && frontier.TypeSet.Contains( p ) )
+            {
+                success &= initializer.EnsureRegister( monitor, t, mustBePocoType: true );
+            }
+        }
         if( success ) initializer.AddGlobalGenerator( new CodeGen( crisDirectory, routes, frontier.FilterName ) );
     }
 

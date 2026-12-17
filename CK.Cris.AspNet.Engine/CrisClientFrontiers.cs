@@ -32,9 +32,10 @@ public sealed class CrisClientFrontiers
 
     /// <summary>
     /// The protocol of "/.cris", in the type set of every client: the call result, its error, the ambient values and their
-    /// collect command.
+    /// collect command, and the level of a user message (the TypeScript of the protocol uses it: <c>SimpleUserMessage</c>,
+    /// <c>CrisResultError</c>, <c>HttpCrisEndpoint</c>; it is a Poco type of the App only when a package registers it).
     /// </summary>
-    public static IReadOnlyList<Type> ProtocolTypes { get; } = new[] { typeof( ICrisCallResult ), typeof( ICrisResultError ), typeof( IAmbientValues ), typeof( IAmbientValuesCollectCommand ) };
+    public static IReadOnlyList<Type> ProtocolTypes { get; } = new[] { typeof( ICrisCallResult ), typeof( ICrisResultError ), typeof( IAmbientValues ), typeof( IAmbientValuesCollectCommand ), typeof( CK.Core.UserMessageLevel ) };
 
     readonly IReadOnlyDictionary<string, CrisClientFrontier> _clients;
 

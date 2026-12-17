@@ -3,6 +3,7 @@
 using CK.Core;
 using CK.Poco.Exc.Json;
 using CK.Testing;
+using CK.TypeScript;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
@@ -147,6 +148,28 @@ public class ExposureAndInlineTests
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
                                   .EnsureCrisFrontier( typeof( IPublicCommand ), typeof( IInternalCommand ) );
         await configuration.GetFailedAutomaticServicesAsync( "'CK.Cris.AspNet.Tests.ExposureAndInlineTests+IInternalCommand, CK.Cris.AspNet.Tests' is [Internal]: a client application can't send it" );
+    }
+
+    [Test]
+    public async Task UserMessageLevel_is_in_the_protocol_of_every_client_Async()
+    {
+        // The TypeScript of the protocol (SimpleUserMessage, CrisResultError, HttpCrisEndpoint) uses UserMessageLevel: a
+        // package that registers it for its own TypeScript (CK.Ng.Zorro) needs no entry in the frontier, even "None".
+        var configuration = TestHelper.CreateDefaultEngineConfiguration();
+        configuration.FirstBinPath.Types.Add( typeof( IPublicCommand ),
+                                              typeof( Handlers ),
+                                              typeof( CrisAspNetService ),
+                                              typeof( MessagesPackage ) );
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
+                                  .EnsureCrisFrontier( "None" );
+        await configuration.RunSuccessfullyAsync();
+    }
+
+    // A TypeScript package that registers the protocol's UserMessageLevel for its own TypeScript (as CK.Ng.Zorro does).
+    [TypeScriptPackage]
+    [RegisterTypeScriptType( typeof( UserMessageLevel ) )]
+    public class MessagesPackage : TypeScriptPackage
+    {
     }
 
     [Test]
