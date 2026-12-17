@@ -172,7 +172,7 @@ public class HttpAuthenticationTests
         => await ReadResultAsync( server, await server.Client.PostJsonAsync( path + "?UsePascalCase&TypeFilterName=Client:Client", ToJson( server, command ) ) );
 
     // A refused call: its result is an ICrisResultError whose user messages are in the simplified format of the
-    // TypeScript set, that the Json import cannot read back: the response is checked as text.
+    // filter of the client, that the Json import cannot read back: the response is checked as text.
     static async Task<string> PostRefusedAsync( RunningAspNetServer server, string path, IPoco command )
     {
         var r = await server.Client.PostJsonAsync( path + "?UsePascalCase&TypeFilterName=Client:Client", ToJson( server, command ) );
@@ -368,6 +368,18 @@ public class HttpAuthenticationTests
         var r = await CallbackAsync( server, "?state=unknown&code=the-code", forged );
         r.StatusCode.ShouldBe( HttpStatusCode.SeeOther );
         r.Headers.Location!.ToString().ShouldBe( "/?ck-auth-login=Test.Refused" );
+    }
+
+    [Test]
+    public async Task a_session_command_without_the_filter_of_a_client_is_a_bad_request_Async()
+    {
+        await using var server = await StartAsync();
+        var json = ToJson( server, Create<IWeakLoginCommand>( server, c => c.WeakActorName = "Operator" ) );
+        var missing = await server.Client.PostJsonAsync( "/.cris/auth", json );
+        missing.StatusCode.ShouldBe( HttpStatusCode.BadRequest );
+        (await missing.Content.ReadAsStringAsync()).ShouldContain( "Missing TypeFilterName" );
+        var notAClient = await server.Client.PostJsonAsync( "/.cris/auth?TypeFilterName=AllExchangeable", json );
+        notAClient.StatusCode.ShouldBe( HttpStatusCode.BadRequest );
     }
 
     [Test]

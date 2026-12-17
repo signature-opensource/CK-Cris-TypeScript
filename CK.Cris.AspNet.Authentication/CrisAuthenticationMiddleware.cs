@@ -2,6 +2,7 @@ using CK.AppIdentity;
 using CK.Auth;
 using CK.Core;
 using CK.IO.Authentication;
+using CK.Poco.Exc.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -167,7 +168,17 @@ public sealed class CrisAuthenticationMiddleware
                                                                           ctx.Request,
                                                                           CrisAspNetService.StandardReadCommandAsync,
                                                                           executeOverride: executeOverride );
-        var writeOptions = _service.CreateJsonExportOptions( ctx.Request, typeFilterName, skipValidation: true );
+        PocoJsonExportOptions writeOptions;
+        if( !CrisAspNetService.IsClientFilterName( typeFilterName ) )
+        {
+            // The request's TypeFilterName is missing or invalid (not the filter of a client): this is a bad request.
+            ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+            writeOptions = CrisMiddleware.InvalidFilterWriteOptions;
+        }
+        else
+        {
+            writeOptions = _service.CreateJsonExportOptions( ctx.Request, typeFilterName, skipValidation: true );
+        }
         if( !_pocoDirectory.WriteJson( ctx.Response.BodyWriter, result, withType: false, writeOptions ) )
         {
             Throw.CKException( $"Poco '{result.GetType().FullName}' has been filtered out by '{typeFilterName}' ExchangeableRuntimeFilter." );

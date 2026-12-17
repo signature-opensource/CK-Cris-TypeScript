@@ -13,7 +13,12 @@ public class CrisMiddleware
 {
     static readonly PathString _crisPath = new PathString( "/.cris" );
     static readonly PathString _netPath = new PathString( "/net" );
-    static readonly PocoJsonExportOptions _invalidFilterWriteOptions = new PocoJsonExportOptions()
+    /// <summary>
+    /// Gets the options that write the result of a request whose TypeFilterName is missing or invalid (not the filter of a
+    /// client): the result is a validation error that carries only messages, written with the "AllExchangeable" set, and
+    /// the response is a 400 Bad Request.
+    /// </summary>
+    public static PocoJsonExportOptions InvalidFilterWriteOptions { get; } = new PocoJsonExportOptions()
     {
         UserMessageFormat = UserMessageSimplifiedFormat.Simple,
         TypeFilterName = "AllExchangeable"
@@ -96,7 +101,7 @@ public class CrisMiddleware
                     // The request's TypeFilterName is missing or invalid (unknown or not a client filter): this is a bad request.
                     // The result is a validation error (it carries only messages): it is written with the "AllExchangeable" set.
                     ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
-                    writeOptions = _invalidFilterWriteOptions;
+                    writeOptions = InvalidFilterWriteOptions;
                 }
                 else
                 {
