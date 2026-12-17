@@ -4,12 +4,12 @@ using System.Threading.Tasks;
 
 namespace CK.Cris.HttpSender.Tests;
 
-public interface ICommandColored : ICommandPart
+public partial interface ICommandColored : ICommandPart
 {
     string Color { get; set; }
 }
 
-public interface IColoredEndpointValues : AmbientValues.IAmbientValues
+public partial interface IColoredEndpointValues : AmbientValues.IAmbientValues
 {
     /// <summary>
     /// The color of <see cref="ICommandColored"/> part.
@@ -22,12 +22,12 @@ public interface IColoredEndpointValues : AmbientValues.IAmbientValues
 /// A beautiful command has a <see cref="Beauty"/> and is a <see cref="ICommandColored"/>.
 /// It returns a string.
 /// </summary>
-public interface IBeautifulCommand : ICommandColored, ICommand<string>
+public partial interface IBeautifulCommand : ICommandColored, ICommand<string>
 {
     string Beauty { get; set; }
 }
 
-public interface INakedCommand : ICommand
+public partial interface INakedCommand : ICommand
 {
     string Event { get; set; }
 }
@@ -57,7 +57,7 @@ public class ColorAndNakedService : IAutoService
     }
 }
 
-public interface IBeautifulWithOptionsCommand : IBeautifulCommand
+public partial interface IBeautifulWithOptionsCommand : IBeautifulCommand
 {
     /// <summary>
     /// Gets or sets the number of milliseconds that the command handling must take.

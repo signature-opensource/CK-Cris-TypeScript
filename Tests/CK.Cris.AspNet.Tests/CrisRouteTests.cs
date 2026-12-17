@@ -17,26 +17,26 @@ using static CK.Testing.MonitorTestHelper;
 namespace CK.Cris.AspNet.Tests;
 
 [TestFixture]
-public class CrisRouteTests
+public partial class CrisRouteTests
 {
-    public interface ICommandAdminPart : ICommandPart
+    public partial interface ICommandAdminPart : ICommandPart
     {
     }
 
-    public interface ICommandOtherPart : ICommandPart
+    public partial interface ICommandOtherPart : ICommandPart
     {
     }
 
-    public interface IAdminCommand : ICommand, ICommandAdminPart
+    public partial interface IAdminCommand : ICommand, ICommandAdminPart
     {
         int Value { get; set; }
     }
 
-    public interface IBothCommand : ICommand, ICommandAdminPart, ICommandOtherPart
+    public partial interface IBothCommand : ICommand, ICommandAdminPart, ICommandOtherPart
     {
     }
 
-    public interface IPlainCommand : ICommand
+    public partial interface IPlainCommand : ICommand
     {
     }
 

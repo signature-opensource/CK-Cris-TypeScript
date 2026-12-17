@@ -20,26 +20,26 @@ namespace CK.Cris.AspNet.Tests;
 /// that is outside "/.cris".
 /// </summary>
 [TestFixture]
-public class CrisWebApiTests
+public partial class CrisWebApiTests
 {
-    public interface ICommandRoutedPart : ICommandPart
+    public partial interface ICommandRoutedPart : ICommandPart
     {
     }
 
-    public interface IPlainApiCommand : ICommand
+    public partial interface IPlainApiCommand : ICommand
     {
     }
 
-    public interface IRoutedApiCommand : ICommand, ICommandRoutedPart
+    public partial interface IRoutedApiCommand : ICommand, ICommandRoutedPart
     {
     }
 
     [Internal]
-    public interface IInternalApiCommand : ICommand
+    public partial interface IInternalApiCommand : ICommand
     {
     }
 
-    public interface IMockCommand : ICommand<string>
+    public partial interface IMockCommand : ICommand<string>
     {
         string DeviceName { get; set; }
 

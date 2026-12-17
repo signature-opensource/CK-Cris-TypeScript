@@ -12,12 +12,12 @@ using static CK.Testing.MonitorTestHelper;
 namespace CK.Cris.AspNet.E2ETests;
 
 [TestFixture]
-public class TSTests
+public partial class TSTests
 {
     /// <summary>
     /// Secondary Poco that defines the "Color" as a Endpoint value.
     /// </summary>
-    public interface IColoredEndpointValues : AmbientValues.IAmbientValues
+    public partial interface IColoredEndpointValues : AmbientValues.IAmbientValues
     {
         /// <summary>
         /// The color of <see cref="ICommandColored"/> commands.
@@ -28,7 +28,7 @@ public class TSTests
     /// <summary>
     /// This command is empty but returns a SimpleUserMessage.
     /// </summary>
-    public interface IWithMessageCommand : ICommand<SimpleUserMessage>
+    public partial interface IWithMessageCommand : ICommand<SimpleUserMessage>
     {
     }
 
@@ -36,7 +36,7 @@ public class TSTests
     /// This command is empty but returns a UserMessage but CK.TypeScript
     /// maps UserMessage to the SimpleUserMessage TS type.
     /// </summary>
-    public interface IWithUserMessageCommand : ICommand<UserMessage>
+    public partial interface IWithUserMessageCommand : ICommand<UserMessage>
     {
     }
 
@@ -97,7 +97,7 @@ public class TSTests
     /// <summary>
     /// Command part with the color endpoint property.
     /// </summary>
-    public interface ICommandColored : ICommandPart
+    public partial interface ICommandColored : ICommandPart
     {
         /// <summary>
         /// Gets or sets the color.
@@ -114,7 +114,7 @@ public class TSTests
     /// A beautiful command has a <see cref="Beauty"/> and is a <see cref="ICommandColored"/>:
     /// the color is managed automatically.
     /// </summary>
-    public interface IBeautifulCommand : ICommandColored, ICommand<string>
+    public partial interface IBeautifulCommand : ICommandColored, ICommand<string>
     {
         /// <summary>
         /// Gets or sets the beauty's string.
@@ -122,7 +122,7 @@ public class TSTests
         string Beauty { get; set; }
     }
 
-    public interface IBuggyCommand : ICommand
+    public partial interface IBuggyCommand : ICommand
     {
         /// <summary>
         /// Gets or sets whether a validation error must be emitted or

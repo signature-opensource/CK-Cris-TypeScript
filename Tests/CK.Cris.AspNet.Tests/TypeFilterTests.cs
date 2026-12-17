@@ -21,13 +21,13 @@ namespace CK.Cris.AspNet.Tests;
 /// commands can be received.
 /// </summary>
 [TestFixture]
-public class TypeFilterTests
+public partial class TypeFilterTests
 {
-    public interface IPlainFilteredCommand : ICommand
+    public partial interface IPlainFilteredCommand : ICommand
     {
     }
 
-    public interface IOtherFilteredCommand : ICommand
+    public partial interface IOtherFilteredCommand : ICommand
     {
     }
 
