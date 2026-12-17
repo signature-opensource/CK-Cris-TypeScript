@@ -5,7 +5,7 @@
   <ItemGroup>
     <PackageReference Include="CK.IO.Authentication.Weak" Version="3.0.1-0.configurator.1.ci.13" />
     <!-- The endpoint that serves this form executes the Weak login (same origin). -->
-    <PackageReference Include="CK.Cris.Authentication.Weak" Version="3.0.1-0.configurator.1.ci.15" />
+    <PackageReference Include="CK.Cris.Authentication.Weak" Version="3.0.1-0.configurator.1.ci.16" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CK.Ng.Cris.AspNet.Authentication\CK.Ng.Cris.AspNet.Authentication.csproj" />

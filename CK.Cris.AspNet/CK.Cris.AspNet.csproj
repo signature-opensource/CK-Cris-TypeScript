@@ -6,10 +6,10 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Cris.BackgroundExecutor" Version="3.0.1-0.configurator.1.ci.15" />
+    <PackageReference Include="CK.Cris.BackgroundExecutor" Version="3.0.1-0.configurator.1.ci.16" />
     <!-- The "Enable" convention and the contributions of the packages (WebApplicationContributions). -->
     <PackageReference Include="CK.AspNet" Version="25.0.1-0.configurator.1.ci.12" />
     <!-- The TypeScript of the Cris commands (TypeScriptCrisCommandGenerator). -->
-    <PackageReference Include="CK.TypeScript" Version="4.0.1-0.configurator.1.ci.19" />
+    <PackageReference Include="CK.TypeScript" Version="4.0.1-0.configurator.1.ci.20" />
   </ItemGroup>
 </Project>
