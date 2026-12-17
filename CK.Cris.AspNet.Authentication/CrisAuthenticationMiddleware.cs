@@ -32,7 +32,9 @@ namespace CK.Cris.AspNet.Authentication;
 ///   <item>
 ///   <b>"/.cris/auth":</b> the route of the session commands (and only them, see <see cref="CrisAspNetAuthenticationPackage"/>). It
 ///   accepts only POST with a JSON content. A session command is always executed here, by this endpoint (what it needs from
-///   the authentication center is an operation, executed or dispatched by CK.Cris.Authentication).
+///   the authentication center is an operation, executed or dispatched by CK.Cris.Authentication). A request names the filter
+///   of its client ("Client:{Name}") or, from a .NET sender (CK.Cris.HttpSender) that is not a client application,
+///   "AllExchangeable"; otherwise it is a 400 Bad Request.
 ///   </item>
 /// </list>
 /// </summary>
@@ -167,11 +169,18 @@ public sealed class CrisAuthenticationMiddleware
         var (result, typeFilterName) = await _service.HandleRequestAsync( monitor,
                                                                           ctx.Request,
                                                                           CrisAspNetService.StandardReadCommandAsync,
-                                                                          executeOverride: executeOverride );
+                                                                          executeOverride: executeOverride,
+                                                                          acceptAllExchangeable: true );
+        // A missing or invalid TypeFilterName also ends with "AllExchangeable" (and a validation error): the request
+        // must have named it.
+        bool accepted = CrisAspNetService.IsClientFilterName( typeFilterName )
+                        || (typeFilterName == CrisAspNetService.AllExchangeableFilterName
+                            && (string?)ctx.Request.Query["TypeFilterName"] == CrisAspNetService.AllExchangeableFilterName);
         PocoJsonExportOptions writeOptions;
-        if( !CrisAspNetService.IsClientFilterName( typeFilterName ) )
+        if( !accepted )
         {
-            // The request's TypeFilterName is missing or invalid (not the filter of a client): this is a bad request.
+            // The request's TypeFilterName is missing or invalid (not the filter of a client nor "AllExchangeable"): this is
+            // a bad request.
             ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
             writeOptions = CrisMiddleware.InvalidFilterWriteOptions;
         }

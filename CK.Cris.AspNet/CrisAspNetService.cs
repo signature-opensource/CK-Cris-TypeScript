@@ -119,17 +119,23 @@ public class CrisAspNetService : ISingletonAutoService
     /// is not executed here and the task's result is the command result. It returns null to let the command be executed here.
     /// (The authentication refuses the remote login callback command sent by a client this way.)
     /// </param>
+    /// <param name="acceptAllExchangeable">
+    /// Whether the request may name <see cref="AllExchangeableFilterName"/> instead of the filter of a client: a .NET sender
+    /// (CK.Cris.HttpSender) is not a client application ("/.cris/auth" accepts it).
+    /// </param>
     /// <returns>
     /// The command result and the <see cref="ExchangeableRuntimeFilter.Name"/> to use to send the response.
-    /// When the request names no TypeFilterName or an invalid one (not the filter of a client, see <see cref="CrisClientFeature.FilterName"/>),
-    /// this is "AllExchangeable" and the result is a validation error: the response should be a 400 Bad Request.
+    /// When the request names no TypeFilterName or an invalid one (not the filter of a client, see <see cref="CrisClientFeature.FilterName"/>,
+    /// nor an accepted <see cref="AllExchangeableFilterName"/>), this is <see cref="AllExchangeableFilterName"/> and the result is a
+    /// validation error: the response should be a 400 Bad Request.
     /// </returns>
     public async Task<(ICrisCallResult Result, string TypeFilterName)> HandleRequestAsync( IActivityMonitor monitor,
                                                                                            HttpRequest request,
                                                                                            CommandRequestReader reader,
                                                                                            CurrentCultureInfo? currentCultureInfo = null,
                                                                                            PocoJsonImportOptions? readOptions = null,
-                                                                                           Func<IAbstractCommand, Task<object?>?>? executeOverride = null )
+                                                                                           Func<IAbstractCommand, Task<object?>?>? executeOverride = null,
+                                                                                           bool acceptAllExchangeable = false )
     {
         // There is no try catch here and this is intended. An unhandled exception here
         // is an Internal Server Error that should bubble up.
@@ -141,7 +147,8 @@ public class CrisAspNetService : ISingletonAutoService
                                                      request,
                                                      reader,
                                                      currentCultureInfo,
-                                                     readOptions );
+                                                     readOptions,
+                                                     acceptAllExchangeable );
             Throw.DebugAssert( readResult.TypeFilterName != null );
             AmbientServiceHub? ambientServiceHub = null;
             IEnumerable<UserMessage> allValidationMessages = readResult.ValidationMessages.UserMessages;
@@ -249,14 +256,15 @@ public class CrisAspNetService : ISingletonAutoService
                                              HttpRequest request,
                                              CommandRequestReader reader,
                                              CurrentCultureInfo? currentCultureInfo,
-                                             PocoJsonImportOptions? readOptions )
+                                             PocoJsonImportOptions? readOptions,
+                                             bool acceptAllExchangeable )
     {
         currentCultureInfo ??= request.HttpContext.RequestServices.GetRequiredService<CurrentCultureInfo>();
         var messageCollector = new UserMessageCollector( currentCultureInfo );
-        if( readOptions == null && !TryCreateJsonImportOptions( request, messageCollector, out readOptions ) )
+        if( readOptions == null && !TryCreateJsonImportOptions( request, messageCollector, acceptAllExchangeable, out readOptions ) )
         {
             // If we cannot read the TypeFilterName then we use the "AllExchangeable" type set to return the validation error message.
-            return new ReadResult( null, CreateValidationErrorResult( messageCollector.UserMessages, null ), "AllExchangeable", messageCollector );
+            return new ReadResult( null, CreateValidationErrorResult( messageCollector.UserMessages, null ), AllExchangeableFilterName, messageCollector );
         }
         Throw.DebugAssert( "We now have a TypeFilterName.", readOptions.TypeFilterName != null );
         int length = -1;
@@ -323,8 +331,8 @@ public class CrisAspNetService : ISingletonAutoService
     /// <param name="request">The incoming request.</param>
     /// <param name="typeFilterName">
     /// The <see cref="ExchangeableRuntimeFilter.Name"/> to use.
-    /// Must be the filter of a client ("Client:{Name}", see <see cref="CrisClientFeature.FilterName"/>) otherwise an
-    /// <see cref="ArgumentException"/> is thrown.
+    /// Must be the filter of a client ("Client:{Name}", see <see cref="CrisClientFeature.FilterName"/>) or
+    /// <see cref="AllExchangeableFilterName"/> (a .NET sender on "/.cris/auth") otherwise an <see cref="ArgumentException"/> is thrown.
     /// </param>
     /// <param name="skipValidation">
     /// It is safer for <see cref="JsonWriterOptions.SkipValidation"/> to be false except when using generated serialization code.
@@ -336,7 +344,7 @@ public class CrisAspNetService : ISingletonAutoService
                                                                   string typeFilterName,
                                                                   bool? skipValidation = false )
     {
-        Throw.CheckArgument( IsClientFilterName( typeFilterName ) );
+        Throw.CheckArgument( IsClientFilterName( typeFilterName ) || typeFilterName == AllExchangeableFilterName );
         bool usePascalCase = request.Query["UsePascalCase"].Count != 0;
         bool indented = request.Query["Indented"].Count != 0;
         bool typeLess = request.Query["TypeLess"].Count != 0;
@@ -370,10 +378,12 @@ public class CrisAspNetService : ISingletonAutoService
     /// </summary>
     /// <param name="request">The incoming request.</param>
     /// <param name="messageCollector">The user message collector.</param>
+    /// <param name="acceptAllExchangeable">Whether <see cref="AllExchangeableFilterName"/> is accepted (a .NET sender on "/.cris/auth").</param>
     /// <param name="importOptions">The resulting import options.</param>
     /// <returns>True on success, false on error.</returns>
     bool TryCreateJsonImportOptions( HttpRequest request,
                                      UserMessageCollector messageCollector,
+                                     bool acceptAllExchangeable,
                                      [NotNullWhen( true )] out PocoJsonImportOptions? importOptions )
     {
         var typeFilterName = (string?)request.Query["TypeFilterName"];
@@ -383,7 +393,7 @@ public class CrisAspNetService : ISingletonAutoService
             importOptions = null;
             return false;
         }
-        if( !IsClientFilterName( typeFilterName )
+        if( !(IsClientFilterName( typeFilterName ) || (acceptAllExchangeable && typeFilterName == AllExchangeableFilterName))
             || !((IPocoDirectoryExchangeGenerated)_pocoDirectory).RuntimeFilters.Any( f => f.Name == typeFilterName ) )
         {
             messageCollector.Error( $"Invalid TypeFilterName '{typeFilterName}'.", "Cris.AspNet.InvalidTypeFilterName" );
@@ -408,8 +418,8 @@ public class CrisAspNetService : ISingletonAutoService
     /// <param name="messageCollector">The message collector to use for errors, warnings and logs.</param>
     /// <param name="payload">The request payload.</param>
     /// <param name="readOptions">
-    /// The reader options. <see cref="PocoJsonImportOptions.TypeFilterName"/> must be the filter of a client otherwise
-    /// an <see cref="ArgumentException"/> is thrown.
+    /// The reader options. <see cref="PocoJsonImportOptions.TypeFilterName"/> must be the filter of a client or
+    /// <see cref="AllExchangeableFilterName"/> (a .NET sender on "/.cris/auth") otherwise an <see cref="ArgumentException"/> is thrown.
     /// </param>
     /// <returns>
     /// A non null command on success. When null, at least one <see cref="UserMessageLevel.Error"/> message should be in the collector.
@@ -421,9 +431,15 @@ public class CrisAspNetService : ISingletonAutoService
                                                                          ReadOnlySequence<byte> payload,
                                                                          PocoJsonImportOptions readOptions )
     {
-        Throw.CheckArgument( IsClientFilterName( readOptions.TypeFilterName ) );
+        Throw.CheckArgument( IsClientFilterName( readOptions.TypeFilterName ) || readOptions.TypeFilterName == AllExchangeableFilterName );
         return DoStandardReadAsync( monitor, request, pocoDirectory, messageCollector, payload, readOptions );
     }
+
+    /// <summary>
+    /// The name of the run time filter of every exchangeable type: "AllExchangeable". "/.cris/net" reads with it, and a .NET
+    /// sender (CK.Cris.HttpSender) names it on "/.cris/auth": it is not a client application.
+    /// </summary>
+    public const string AllExchangeableFilterName = "AllExchangeable";
 
     /// <summary>
     /// Gets whether a name is the name of the run time filter of a client ("Client:{Name}", see <see cref="CrisClientFeature.FilterName"/>).

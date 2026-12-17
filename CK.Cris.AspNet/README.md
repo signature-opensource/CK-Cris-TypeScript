@@ -13,7 +13,9 @@ does it on a `WebApplicationBuilder`.
 
 The required "TypeFilterName" query argument names the client that sends the command: the command is read and the
 result is written with the filter of the client (`"Client:{Name}"`, see below). A missing one, or one that is not the
-filter of a client of the App (like "AllExchangeable"), is a bad request.
+filter of a client of the App (like "AllExchangeable"), is a bad request. A route may also accept "AllExchangeable"
+(`CrisAspNetService.HandleRequestAsync( ..., acceptAllExchangeable: true )`): the session route "/.cris/auth" of
+CK.Cris.AspNet.Authentication does, for the .NET senders (CK.Cris.HttpSender) that are not client applications.
 
 ## The frontier of a client
 

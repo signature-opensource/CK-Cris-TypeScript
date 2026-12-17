@@ -371,15 +371,21 @@ public class HttpAuthenticationTests
     }
 
     [Test]
-    public async Task a_session_command_without_the_filter_of_a_client_is_a_bad_request_Async()
+    public async Task a_session_command_names_the_filter_of_a_client_or_AllExchangeable_Async()
     {
         await using var server = await StartAsync();
         var json = ToJson( server, Create<IWeakLoginCommand>( server, c => c.WeakActorName = "Operator" ) );
+        // Missing, or not the filter of a client of the App: a bad request.
         var missing = await server.Client.PostJsonAsync( "/.cris/auth", json );
         missing.StatusCode.ShouldBe( HttpStatusCode.BadRequest );
         (await missing.Content.ReadAsStringAsync()).ShouldContain( "Missing TypeFilterName" );
-        var notAClient = await server.Client.PostJsonAsync( "/.cris/auth?TypeFilterName=AllExchangeable", json );
-        notAClient.StatusCode.ShouldBe( HttpStatusCode.BadRequest );
+        var unknown = await server.Client.PostJsonAsync( "/.cris/auth?TypeFilterName=Client:Nope", json );
+        unknown.StatusCode.ShouldBe( HttpStatusCode.BadRequest );
+        (await unknown.Content.ReadAsStringAsync()).ShouldContain( "Invalid TypeFilterName \\u0027Client:Nope\\u0027" );
+        // A .NET sender (CK.Cris.HttpSender) is not a client application: it names "AllExchangeable".
+        var net = await server.Client.PostJsonAsync( "/.cris/auth?FullUserMessages&TypeFilterName=AllExchangeable", json );
+        net.StatusCode.ShouldBe( HttpStatusCode.OK );
+        (await net.Content.ReadAsStringAsync()).ShouldNotContain( "TypeFilterName" );
     }
 
     [Test]

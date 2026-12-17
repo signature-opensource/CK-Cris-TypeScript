@@ -32,7 +32,7 @@ them is refused:
 
 | Route | What |
 |---|---|
-| `/.cris/auth` | The session commands (`ICommandAuthenticationSession`: logins, refresh, logout, impersonation) and only them. POST with a JSON content only. |
+| `/.cris/auth` | The session commands (`ICommandAuthenticationSession`: logins, refresh, logout, impersonation) and only them. POST with a JSON content only. The "TypeFilterName" is the filter of the client (`"Client:{Name}"`), or "AllExchangeable" from a .NET sender (CK.Cris.HttpSender: it is not a client application); otherwise a bad request. |
 | `/.cris` | The other commands, wherever they are handled (the authentication center's ones included: where a command executes is a deployment detail). A session command is refused here. |
 | `/.auth/oidc/callback` | The callback of the remote logins (see below): a GET, outside `/.cris` (it is a cross-site navigation started by the provider). |
 
