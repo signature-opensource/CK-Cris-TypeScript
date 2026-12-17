@@ -66,9 +66,10 @@ static class LocalHelper
         configuration.FirstBinPath.AddFakeAuthCenter();
         configuration.FirstBinPath.Types.Add( commands );
         configuration.FirstBinPath.Types.Add( otherTypes );
-        // The HTTP front reads only the commands of the "TypeScript" type set.
+        // A client: its frontier lets in all the public commands ("/.cris/net", that the sender uses, reads all of them).
         var tsTypes = commands.Concat( [typeof( IBasicLoginCommand ), typeof( ILogoutSessionCommand ), typeof( IRefreshSessionCommand )] ).ToArray();
-        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptGeneratedOnlyTargetProjectPath( testName ), tsTypes );
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptGeneratedOnlyTargetProjectPath( testName ), tsTypes )
+                                  .EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint.
         // Its assembly is in the bin folder of the tests.
         configuration.FirstBinPath.Path = TestHelper.BinFolder;

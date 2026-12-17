@@ -153,7 +153,8 @@ public class TSTests
                                                                                            typeof( IBeautifulCommand ),
                                                                                            typeof( IBuggyCommand ),
                                                                                            typeof( IWithMessageCommand ),
-                                                                                           typeof( IWithUserMessageCommand ) );
+                                                                                           typeof( IWithUserMessageCommand ) )
+                                  .EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint.
         // Its assembly is in the bin folder of the tests.
         configuration.FirstBinPath.Path = TestHelper.BinFolder;

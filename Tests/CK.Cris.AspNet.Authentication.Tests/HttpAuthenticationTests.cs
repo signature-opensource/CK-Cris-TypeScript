@@ -127,7 +127,13 @@ public class HttpAuthenticationTests
                                               typeof( ICultureAmbientValues ) );
         // The authentication center side: its actors (FakeActorDatabase), its tokens and the operations.
         configuration.FirstBinPath.AddFakeAuthCenter();
-        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( target, typeof( IWhoAmIQCommand ), typeof( IWhoCallsQCommand ), typeof( IHasAcceptedTokenQCommand ), typeof( IUnsafeCommand ), typeof( IBasicLoginCommand ), typeof( IWeakLoginCommand ), typeof( ILogoutSessionCommand ) );
+        // The frontier of the client: its commands and the ones of the TypeScript package of CK.Cris.AspNet.Authentication.
+        // The callback command (IRemoteLoginCallbackCommand) is public but a client never sends it: it is not in the frontier.
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( target )
+                                  .EnsureCrisFrontier( typeof( IWhoAmIQCommand ), typeof( IWhoCallsQCommand ), typeof( IHasAcceptedTokenQCommand ), typeof( IUnsafeCommand ),
+                                                       typeof( IBasicLoginCommand ), typeof( IWeakLoginCommand ), typeof( ILogoutSessionCommand ),
+                                                       typeof( IRefreshSessionCommand ), typeof( IImpersonateCommand ), typeof( IClearImpersonationCommand ),
+                                                       typeof( IStartLoginCommand ), typeof( IGetLoginSchemesQCommand ) );
         // Its assembly is in the bin folder of the tests.
         configuration.FirstBinPath.Path = TestHelper.BinFolder;
         configuration.FirstBinPath.Assemblies.Add( AspNetServerTestHelperExtensions.HttpEndpointAssembly );
@@ -145,7 +151,7 @@ public class HttpAuthenticationTests
     {
         var w = new ArrayBufferWriter<byte>();
         server.Services.GetRequiredService<PocoDirectory>()
-              .WriteJson( w, command, withType: true, new PocoJsonExportOptions { TypeFilterName = "TypeScript", UseCamelCase = true } );
+              .WriteJson( w, command, withType: true, new PocoJsonExportOptions { TypeFilterName = "Client:Client", UseCamelCase = true } );
         return Encoding.UTF8.GetString( w.WrittenSpan );
     }
 
@@ -163,13 +169,13 @@ public class HttpAuthenticationTests
     }
 
     static async Task<ICrisCallResult> PostAsync( RunningAspNetServer server, string path, IPoco command )
-        => await ReadResultAsync( server, await server.Client.PostJsonAsync( path + "?UsePascalCase", ToJson( server, command ) ) );
+        => await ReadResultAsync( server, await server.Client.PostJsonAsync( path + "?UsePascalCase&TypeFilterName=Client:Client", ToJson( server, command ) ) );
 
     // A refused call: its result is an ICrisResultError whose user messages are in the simplified format of the
     // TypeScript set, that the Json import cannot read back: the response is checked as text.
     static async Task<string> PostRefusedAsync( RunningAspNetServer server, string path, IPoco command )
     {
-        var r = await server.Client.PostJsonAsync( path + "?UsePascalCase", ToJson( server, command ) );
+        var r = await server.Client.PostJsonAsync( path + "?UsePascalCase&TypeFilterName=Client:Client", ToJson( server, command ) );
         r.StatusCode.ShouldBe( HttpStatusCode.OK );
         var text = await r.Content.ReadAsStringAsync();
         text.ShouldContain( "CrisResultError" );
@@ -185,7 +191,7 @@ public class HttpAuthenticationTests
         (await PostAsync( server, "/.cris", Create<IWhoAmIQCommand>( server ) )).Result.ShouldBe( "Anonymous" );
 
         // Login on "/.cris/auth".
-        var r = await client.PostJsonAsync( "/.cris/auth?UsePascalCase", ToJson( server, Create<IBasicLoginCommand>( server, c =>
+        var r = await client.PostJsonAsync( "/.cris/auth?UsePascalCase&TypeFilterName=Client:Client", ToJson( server, Create<IBasicLoginCommand>( server, c =>
         {
             c.UserName = "Albert";
             c.Password = FakeActorDatabase.BasicPassword;
@@ -210,9 +216,9 @@ public class HttpAuthenticationTests
         using( var thief = new HttpClient() { BaseAddress = new Uri( server.ServerAddress ) } )
         {
             thief.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue( "Bearer", login.Token );
-            var stolen = await thief.PostAsync( "/.cris?UsePascalCase", new StringContent( ToJson( server, Create<IWhoAmIQCommand>( server ) ), Encoding.UTF8, "application/json" ) );
+            var stolen = await thief.PostAsync( "/.cris?UsePascalCase&TypeFilterName=Client:Client", new StringContent( ToJson( server, Create<IWhoAmIQCommand>( server ) ), Encoding.UTF8, "application/json" ) );
             (await ReadResultAsync( server, stolen )).Result.ShouldBe( "Anonymous" );
-            var notAccepted = await thief.PostAsync( "/.cris?UsePascalCase", new StringContent( ToJson( server, Create<IHasAcceptedTokenQCommand>( server ) ), Encoding.UTF8, "application/json" ) );
+            var notAccepted = await thief.PostAsync( "/.cris?UsePascalCase&TypeFilterName=Client:Client", new StringContent( ToJson( server, Create<IHasAcceptedTokenQCommand>( server ) ), Encoding.UTF8, "application/json" ) );
             (await ReadResultAsync( server, notAccepted )).Result.ShouldBe( false, "A refused token is never relayed." );
         }
 
@@ -237,7 +243,7 @@ public class HttpAuthenticationTests
             .ShouldContain( "Invalid actor identifier: the provided identifier" );
 
         // The Operator (42) is logged in.
-        var r = await client.PostJsonAsync( "/.cris/auth?UsePascalCase", ToJson( server, Create<IWeakLoginCommand>( server, c => c.WeakActorName = "Operator" ) ) );
+        var r = await client.PostJsonAsync( "/.cris/auth?UsePascalCase&TypeFilterName=Client:Client", ToJson( server, Create<IWeakLoginCommand>( server, c => c.WeakActorName = "Operator" ) ) );
         client.Token = ((ISessionResult)(await ReadResultAsync( server, r )).Result.ShouldNotBeNull()).Token;
         (await PostAsync( server, "/.cris", Create<IUnsafeCommand>( server, c => { c.UserInfo = "Yes! The Operator is logged in."; c.ActorId = 42; } ) )).Result.ShouldBeNull();
         UnsafeHandler.LastUserInfo.ShouldBe( "Yes! The Operator is logged in." );
@@ -257,7 +263,7 @@ public class HttpAuthenticationTests
         await using var server = await StartAsync();
         // The "/.cris" routes write the user messages in their simple format: the response text is checked.
         async Task<string> PostTextAsync( string path, IPoco command )
-            => await (await server.Client.PostJsonAsync( path, ToJson( server, command ) )).Content.ReadAsStringAsync();
+            => await (await server.Client.PostJsonAsync( path + "?TypeFilterName=Client:Client", ToJson( server, command ) )).Content.ReadAsStringAsync();
         var center = server.Services.GetRequiredService<FakeAuthCenterOperations>();
         // The route is declared by [CrisRoute<ICommandAuthenticationSession>( "/.cris/auth" )] on the CrisAspNetAuthenticationPackage.
         (await PostTextAsync( "/.cris", Create<IWeakLoginCommand>( server, c => c.WeakActorName = "Operator" ) )).ShouldContain( "must be sent to \\u0027/.cris/auth\\u0027" );
@@ -273,7 +279,7 @@ public class HttpAuthenticationTests
     // Starts a remote login on "/.cris/auth": returns the provider's URL and the remote login cookie (its "name=value").
     static async Task<(RedirectedUrl Url, string Cookie, string SetCookie)> StartRemoteLoginAsync( RunningAspNetServer server, bool inline, string? returnUrl = null )
     {
-        var r = await server.Client.PostJsonAsync( "/.cris/auth?UsePascalCase", ToJson( server, Create<IStartLoginCommand>( server, c =>
+        var r = await server.Client.PostJsonAsync( "/.cris/auth?UsePascalCase&TypeFilterName=Client:Client", ToJson( server, Create<IStartLoginCommand>( server, c =>
         {
             c.Scheme = "Oidc.Test";
             c.InlineMode = inline;
@@ -368,9 +374,9 @@ public class HttpAuthenticationTests
     public async Task the_callback_command_cannot_be_sent_by_a_client_Async()
     {
         await using var server = await StartAsync();
-        // It is not exchangeable with the clients (not in the "TypeScript" set): it cannot even be read. The middleware also
+        // It is not exchangeable with the client (not in its frontier): it cannot even be read. The middleware also
         // refuses it explicitly (a second barrier).
-        var r = await server.Client.PostJsonAsync( "/.cris/auth", ToJson( server, Create<IRemoteLoginCallbackCommand>( server, c => { c.State = "s"; c.Code = FakeAuthCenterOperations.RemoteLoginCode; } ) ) );
+        var r = await server.Client.PostJsonAsync( "/.cris/auth?TypeFilterName=Client:Client", ToJson( server, Create<IRemoteLoginCallbackCommand>( server, c => { c.State = "s"; c.Code = FakeAuthCenterOperations.RemoteLoginCode; } ) ) );
         (await r.Content.ReadAsStringAsync()).ShouldContain( """{"result":["CrisResultError",{"isValidationError":true""" );
         server.Services.GetRequiredService<FakeAuthCenterOperations>().LastCompleteRemote.ShouldBeNull( "The handler has not been reached." );
         // The callback answers GET only.
@@ -410,7 +416,7 @@ public class HttpAuthenticationTests
 
         async Task<HttpStatusCode> SendAsync( string? origin, string? fetchSite, string mediaType = "application/json", HttpMethod? method = null )
         {
-            using var m = new HttpRequestMessage( method ?? HttpMethod.Post, "/.cris/auth" ) { Content = new StringContent( json, Encoding.UTF8, mediaType ) };
+            using var m = new HttpRequestMessage( method ?? HttpMethod.Post, "/.cris/auth?TypeFilterName=Client:Client" ) { Content = new StringContent( json, Encoding.UTF8, mediaType ) };
             if( origin != null ) m.Headers.Add( "Origin", origin );
             if( fetchSite != null ) m.Headers.Add( "Sec-Fetch-Site", fetchSite );
             return (await http.SendAsync( m )).StatusCode;
@@ -443,7 +449,7 @@ public class HttpAuthenticationTests
         } );
         using var http = new HttpClient( new HttpClientHandler { UseCookies = false } ) { BaseAddress = new Uri( server.ServerAddress ) };
         var json = ToJson( server, Create<IStartLoginCommand>( server, c => c.Scheme = "Oidc.Test" ) );
-        using var m = new HttpRequestMessage( HttpMethod.Post, "/.cris/auth?UsePascalCase" ) { Content = new StringContent( json, Encoding.UTF8, "application/json" ) };
+        using var m = new HttpRequestMessage( HttpMethod.Post, "/.cris/auth?UsePascalCase&TypeFilterName=Client:Client" ) { Content = new StringContent( json, Encoding.UTF8, "application/json" ) };
         m.Headers.Add( "Origin", publicOrigin );
         if( browser == "Modern" ) m.Headers.Add( "Sec-Fetch-Site", "same-origin" );
         m.Headers.Add( "X-Forwarded-Proto", "https" );
@@ -484,10 +490,10 @@ public class HttpAuthenticationTests
         using var http = new HttpClient() { BaseAddress = new Uri( server.ServerAddress ) };
         var json = """["CK.Cris.AspNet.Authentication.Tests.IWhoAmIQCommand",{}]""";
 
-        var plain = await http.PostAsync( "/.cris", new StringContent( json, Encoding.UTF8, "text/plain" ) );
+        var plain = await http.PostAsync( "/.cris?TypeFilterName=Client:Client", new StringContent( json, Encoding.UTF8, "text/plain" ) );
         plain.StatusCode.ShouldBe( HttpStatusCode.UnsupportedMediaType, "A text/plain POST is sent cross-site without preflight." );
 
-        var ok = await http.PostAsync( "/.cris", new StringContent( json, Encoding.UTF8, "application/json" ) );
+        var ok = await http.PostAsync( "/.cris?TypeFilterName=Client:Client", new StringContent( json, Encoding.UTF8, "application/json" ) );
         ok.StatusCode.ShouldBe( HttpStatusCode.OK );
         ok.Content.Headers.ContentType.ShouldNotBeNull().MediaType.ShouldBe( "application/json" );
         ok.Headers.GetValues( "X-Content-Type-Options" ).ShouldBe( ["nosniff"] );
@@ -501,7 +507,7 @@ public class HttpAuthenticationTests
         using var logs = CK.Monitoring.GrandOutput.Default.ShouldNotBeNull().CreateMemoryCollector( 1000 );
         // A broken login: the password must not appear in the logs.
         var broken = """["CK.IO.Authentication.Weak.IWeakLoginCommand",{"weakActorName":"the-secret-value-3712",""";
-        var r = await http.PostAsync( "/.cris/auth", new StringContent( broken, Encoding.UTF8, "application/json" ) );
+        var r = await http.PostAsync( "/.cris/auth?TypeFilterName=Client:Client", new StringContent( broken, Encoding.UTF8, "application/json" ) );
         r.StatusCode.ShouldBe( HttpStatusCode.OK );
         (await r.Content.ReadAsStringAsync()).ShouldContain( "Unable to read Command Poco from request body" );
         await Task.Delay( 200 );

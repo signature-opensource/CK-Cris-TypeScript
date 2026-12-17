@@ -6,6 +6,7 @@ using CK.Engine.ReaDI;
 using CK.Setup.Cris;
 using CK.TypeCache;
 using CK.TypeScript.CodeGen;
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
@@ -15,7 +16,9 @@ namespace CK.Setup;
 
 /// <summary>
 /// Implements <see cref="TypeScriptCrisCommandGenerator"/>: the TypeScript of the Cris commands, in the TypeScript clients
-/// that have it in their type set.
+/// that have it in their type set. Such a client has a Cris frontier (see <see cref="CK.Cris.AspNet.CrisClientFeature"/>): its
+/// compiled type set is the exact set of the Poco types of the client (<see cref="TypeScriptInitializer.RestrictPocoTypes"/>)
+/// and its filter name is the one that the generated <c>HttpCrisEndpoint</c> sends.
 /// </summary>
 [ReaDI]
 sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<ICachedType, TypeScriptCrisCommandGeneratorEngineAttribute>
@@ -28,26 +31,33 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
     /// <param name="initializer">The initializer of its TypeScript context.</param>
     /// <param name="crisDirectory">The Cris types of the App.</param>
     /// <param name="routes">The routes of the commands (the ones of the <see cref="CK.Cris.AspNet.CrisAspNetService"/>).</param>
+    /// <param name="frontiers">The compiled frontiers of the clients.</param>
     [ReaDI]
     public void AddCrisGenerator( IActivityMonitor monitor,
                                   TypeScriptGenContext target,
                                   TypeScriptInitializer initializer,
                                   ICrisDirectoryServiceEngine crisDirectory,
-                                  CrisRoutes routes )
+                                  CrisRoutes routes,
+                                  CrisClientFrontiers frontiers )
     {
-        if( !CheckOnlyPublicCommands( monitor, initializer ) ) return;
-        if( initializer.EnsureRegister( monitor, typeof( ICrisCallResult ), mustBePocoType: true )
-               && initializer.EnsureRegister( monitor, typeof( ICrisResultError ), mustBePocoType: true )
-               && initializer.EnsureRegister( monitor, typeof( IAmbientValues ), mustBePocoType: true )
-               && initializer.EnsureRegister( monitor, typeof( IAmbientValuesCollectCommand ), mustBePocoType: true ) )
+        var name = target.Configuration.Name;
+        var frontier = frontiers.Find( name );
+        if( frontier == null )
         {
-            initializer.AddGlobalGenerator( new CodeGen( crisDirectory, routes ) );
+            monitor.Error( $"The TypeScript client '{name}' has the TypeScript of the Cris commands but no \"{CrisClientAppBuilderContributor.FeatureName}\" feature: its frontier says what it sends to \"/.cris\". Add \"{CrisClientAppBuilderContributor.FeatureName}\": {{ \"{CrisClientAppBuilderContributor.FrontierKey}\": ... }} to the client (\"None\" for the protocol only, \"AllExchangeable\" for every public command, the assemblies of its commands with \"*, Assembly\")." );
+            return;
         }
+        if( !CheckOnlyPublicCommands( monitor, initializer ) ) return;
+        initializer.RestrictPocoTypes( frontier.TypeSet,
+                                       $"the Cris frontier of the client '{name}'",
+                                       p => $"Add \"*, {p.Type.Assembly.GetName().Name}\" (or the type) to the \"{CrisClientAppBuilderContributor.FeatureName}:{CrisClientAppBuilderContributor.FrontierKey}\" of the client '{name}'." );
+        bool success = true;
+        foreach( var t in CrisClientFrontiers.ProtocolTypes ) success &= initializer.EnsureRegister( monitor, t, mustBePocoType: true );
+        if( success ) initializer.AddGlobalGenerator( new CodeGen( crisDirectory, routes, frontier.FilterName ) );
     }
 
-    // The TypeScript type set is what a front application sends: an [Internal] or [Private] command never belongs to it
-    // (HTTP refuses them anyway). The registration doesn't tell whether a type has been registered explicitly or by a
-    // glob: it is always an error, the fix is in the message.
+    // The TypeScript type set is what a client application sends: an [Internal] or [Private] command never belongs to it
+    // ("/.cris" refuses them anyway, and the frontier of the client never has them).
     static bool CheckOnlyPublicCommands( IActivityMonitor monitor, ITypeScriptContextInitializer initializer )
     {
         bool success = true;
@@ -63,7 +73,7 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
                                     : null;
             if( exposure != null )
             {
-                monitor.Error( $"Command '{p.ExternalOrCSharpName}' is {exposure}: it cannot be a TypeScript type (it is never received from a front application). Remove it from the TypeScript types or add it to the excluded types of the TypeScript configuration." );
+                monitor.Error( $"Command '{p.ExternalOrCSharpName}' is {exposure}: it cannot be a TypeScript type (it is never received from a client application)." );
                 success = false;
             }
         }
@@ -74,6 +84,7 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
     {
         readonly ICrisDirectoryServiceEngine _crisDirectory;
         readonly CrisRoutes _routes;
+        readonly string _filterName;
         TypeScriptFile? _modelFile;
         // These are defined in Cris/Model.ts.
         // OnResolveType returns theses parts for the implementation (they are implemented by design).
@@ -93,10 +104,11 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
         // as a ___a field by the CrisEndpoint and this is bad...
         //
 
-        public CodeGen( ICrisDirectoryServiceEngine crisDirectory, CrisRoutes routes )
+        public CodeGen( ICrisDirectoryServiceEngine crisDirectory, CrisRoutes routes, string filterName )
         {
             _crisDirectory = crisDirectory;
             _routes = routes;
+            _filterName = filterName;
         }
 
         bool ITSCodeGenerator.StartCodeGeneration( IActivityMonitor monitor, TypeScriptContext context )
@@ -484,7 +496,7 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
                 // If there is no Json serialization, we skip the HttpEndpoint as it uses the CTSType.
                 if( context.PocoCodeGenerator.CTSTypeSystem != null )
                 {
-                    GenerateCrisHttpEndpoint( e.Monitor, _modelFile, crisEndpoint, context.PocoCodeGenerator.CTSTypeSystem.CTSType, context.Configuration.TypeFilterName );
+                    GenerateCrisHttpEndpoint( e.Monitor, _modelFile, crisEndpoint, context.PocoCodeGenerator.CTSTypeSystem.CTSType, _filterName );
                 }
             }
         }
@@ -794,17 +806,15 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
                                 export class HttpCrisEndpoint extends CrisEndpoint
                                 {
                                     #axios: AxiosInstance;
-                                    #typeFilterName : string;
                                     #crisEndpointUrl : string;
                                     #query : string;
                                     #hooks : Array<HttpCrisEndpointHook>;
 
                                     /**
-                                     * Gets the TypeFilterName that defines the exchangeable set of objects
-                                     * with the backend.
-                                     * Defaults to CTSType.typeFilterName = '{{{typeFilterName}}}' (the TypeFilterName for this ck-gen folder).
+                                     * Gets the TypeFilterName that defines the exchangeable set of objects with the backend:
+                                     * the filter of this client, its Cris frontier.
                                      */
-                                    public get typeFilterName() { return this.#typeFilterName; }
+                                    public get typeFilterName() { return '{{{typeFilterName}}}'; }
 
                                     /**
                                      * Replaceable axios configuration.
@@ -816,17 +826,15 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
                                      * @param axios The axios instance.
                                      * @param crisEndpointUrl The url of the "/.cris" route. Defaults to window.location.origin + '/.cris'.
                                      * A command with a declared route (like "/.cris/auth") is sent to this url followed by the rest of its route.
-                                     * @param typeFilterName The TypeFilterName that defines the set of objects that can be exchanged with the backend.
                                      */
-                                    constructor( axios: AxiosInstance, crisEndpointUrl?: string, typeFilterName: string = CTSType.typeFilterName)
+                                    constructor( axios: AxiosInstance, crisEndpointUrl?: string )
                                     {
                                         super();
                                         if( !crisEndpointUrl ) crisEndpointUrl = window.location.origin + '/.cris';
                                         this.#axios = axios;
-                                        this.#typeFilterName = typeFilterName;
                                         const q = crisEndpointUrl.indexOf('?');
                                         this.#crisEndpointUrl = q < 0 ? crisEndpointUrl : crisEndpointUrl.substring( 0, q );
-                                        this.#query = (q < 0 ? "?" : crisEndpointUrl.substring( q ) + "&") + "TypeFilterName=" + typeFilterName;
+                                        this.#query = (q < 0 ? "?" : crisEndpointUrl.substring( q ) + "&") + "TypeFilterName={{{Uri.EscapeDataString( typeFilterName )}}}";
                                         this.#hooks = [];
                                         this.axiosConfig = defaultCrisAxiosConfig;
                                     }

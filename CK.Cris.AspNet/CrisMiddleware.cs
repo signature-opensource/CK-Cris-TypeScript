@@ -60,9 +60,8 @@ public class CrisMiddleware
                 // HttpCrisSender uses /.cris/net path (legacy: it disappears with the CK.Cris.HttpSender).
                 bool isNetPath = remainder.StartsWithSegments( _netPath );
 
-                // For front applications the TypeFilterName is or starts with "TypeScript", the optional "TypeFilterName" query string 
-                // sets this and a PocoJsonImportOptions is computed from it (with other options) by the
-                // public CrisAspNetService.TryCreateJsonImportOptions helper.
+                // For client applications the required "TypeFilterName" query string names the filter of the client (its
+                // frontier, "Client:{Name}") and a PocoJsonImportOptions is computed from it (with other options).
                 //
                 // For a HttpCrisSender we use the PocoJsonImportOptions.Default ("AllExchangeable" type set). This is NOT ideal:
                 // the /.cris/net path allows all the exchangeable commands, but the HttpCrisSender is a temporary solution that will
@@ -73,7 +72,7 @@ public class CrisMiddleware
                                     ? PocoJsonImportOptions.Default
                                     : null;
 
-                // The public CrisAspNetService.StandardReadCommandAsync helper checks that the TypeFilterName is (or starts with) "TypeScript".
+                // The public CrisAspNetService.StandardReadCommandAsync helper checks that the TypeFilterName is a client filter.
                 // The internal DoStandardReadAsync does the job with no check.
                 CommandRequestReader reader = isNetPath
                                                 ? CrisAspNetService.DoStandardReadAsync
@@ -92,9 +91,9 @@ public class CrisMiddleware
                     // This uses the "AllExchangeable" Poco type set (the default TypeFilterName).
                     writeOptions = PocoJsonExportOptions.Default;
                 }
-                else if( !typeFilterName.StartsWith( "TypeScript" ) )
+                else if( !CrisAspNetService.IsClientFilterName( typeFilterName ) )
                 {
-                    // The request's TypeFilterName is invalid (unknown or not a "TypeScript" one): this is a bad request.
+                    // The request's TypeFilterName is missing or invalid (unknown or not a client filter): this is a bad request.
                     // The result is a validation error (it carries only messages): it is written with the "AllExchangeable" set.
                     ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
                     writeOptions = _invalidFilterWriteOptions;
@@ -109,7 +108,7 @@ public class CrisMiddleware
                 }
 
                 // If the returned result (that is a IAspNetCrisResult Poco) is fotlered out, this is a serious issue: this type
-                // is automatically registered in the "TypeScript" set by CK.TypeScript.
+                // is always in the filter of a client (the protocol of "/.cris").
                 if( !_service._pocoDirectory.WriteJson( ctx.Response.BodyWriter, result, withType: false, writeOptions ) )
                 {
                     Throw.CKException( $"Poco '{result.GetType().FullName}' has been filtered out by '{typeFilterName}' ExchangeableRuntimeFilter." );

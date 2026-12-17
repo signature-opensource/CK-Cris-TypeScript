@@ -11,9 +11,40 @@ commands, so that each TypeScript client posts them to the endpoint.
 "HttpEndpoint" feature of CK.AppIdentity.HttpEndpoint, calls nothing. `CrisApplicationBuilderExtension.EnableCris`
 does it on a `WebApplicationBuilder`.
 
-The optional "TypeFilterName" query argument names the type set in which the command is read and the result is
-written: it defaults to "TypeScript", must start with "TypeScript" and must name an exchangeable type set of the App
-(the TypeFilterName of a TypeScript client, see below). An invalid one is a bad request.
+The required "TypeFilterName" query argument names the client that sends the command: the command is read and the
+result is written with the filter of the client (`"Client:{Name}"`, see below). A missing one, or one that is not the
+filter of a client of the App (like "AllExchangeable"), is a bad request.
+
+## The frontier of a client
+
+The "Cris" client feature (`CrisClientFeature`) gives a client its frontier: the commands that it sends to "/.cris". Every
+client that gets the TypeScript of the commands has one, there is no implicit frontier:
+
+```jsonc
+// Illustrative names: the "App" client sends the commands of an assembly, "MiniApp" one command.
+"PartyClient": {
+  "App":     { "TypeScript": true, "Cris": { "Frontier": "*, Acme.Front.Commands" } },
+  "MiniApp": { "TypeScript": true, "Cris": { "Frontier": "Acme.Front.IHelloCommand, Acme.Front" } }
+}
+```
+
+The frontier (`CrisClientConfiguration.Frontier`) is written as the frontiers of the Cris channels: a name
+(`"AllExchangeable"`, `"None"` for the protocol only, or a named frontier of the App), assembly qualified type names and
+globs (`"*, Assembly"`), with `"ExcludedTypes"` (see
+[the frontiers](https://github.com/signature-opensource/CK-Cris/blob/stable/CK.Cris.Engine/README.md#the-frontiers-are-parsed-here-checked-twice-and-compiled-with-the-types-of-each-app)).
+The build compiles it into the run time filter `"Client:{Name}"` (`CrisClientFeature.FilterName`) and burns its name in
+its place:
+
+- a client receives the public commands only: an `[Internal]` command named by the frontier is an error, the other
+  ones that a name or a glob brings leave silently, with the types that require them;
+- the protocol of "/.cris" (the call result, its error, the ambient values and their collect command) is always there;
+- the types that the TypeScript doesn't generate (`FormattedString`, `MCString`, `CodeString`) and the types that
+  require them leave.
+
+The compiled set is the exact set of the Poco types of the TypeScript of the client (see
+[the Poco types of a client](https://github.com/signature-opensource/CK-TypeScript/blob/stable/CK.TypeScript/README.md#the-poco-types-of-a-client)):
+a type that a package or the configuration of the client registers is in the frontier. The clients, their frontier,
+their filter and their commands are the "CrisClients" section of the description of the App.
 
 ## Routes
 
@@ -44,11 +75,11 @@ their type set (see
 - `CK/Cris/Model.ts`: the `CommandModel` of each command (with its route);
 - `AmbientValuesOverride.ts`: the overrides of the ambient values sent with the commands (a sensible one, like the
   actor identifier, is checked by the server);
-- `CrisEndpoint.ts` and `HttpCrisEndpoint.ts`: the endpoint that posts each command to its route, with the
-  TypeFilterName of the client.
+- `CrisEndpoint.ts` and `HttpCrisEndpoint.ts`: the endpoint that posts each command to its route, with the filter
+  of the client (`HttpCrisEndpoint.typeFilterName`).
 
-`CrisAspNetService` and `TypeScriptCrisCommandGenerator` bring each other (`[AlsoRegisterType]`): an App that has one
-has both. A client receives only what a client application can send: an `[Internal]` or `[Private]` command among the
-types of a client is an error.
+`CrisAspNetService` and `TypeScriptCrisCommandGenerator` bring each other (`[AlsoRegisterType]`), and the latter brings
+the "Cris" client feature (`CrisClientFeatureDriver`): an App that has one has all of them. A client receives only what a client application can
+send: an `[Internal]` or `[Private]` command among the types of a client is an error.
 
 The implementation is in CK.Cris.AspNet.Engine.

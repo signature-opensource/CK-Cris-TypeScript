@@ -121,8 +121,8 @@ public class CrisAspNetService : ISingletonAutoService
     /// </param>
     /// <returns>
     /// The command result and the <see cref="ExchangeableRuntimeFilter.Name"/> to use to send the response.
-    /// When the request's TypeFilterName is invalid (unknown or not starting with "TypeScript"), this is "AllExchangeable"
-    /// and the result is a validation error: the response should be a 400 Bad Request.
+    /// When the request names no TypeFilterName or an invalid one (not the filter of a client, see <see cref="CrisClientFeature.FilterName"/>),
+    /// this is "AllExchangeable" and the result is a validation error: the response should be a 400 Bad Request.
     /// </returns>
     public async Task<(ICrisCallResult Result, string TypeFilterName)> HandleRequestAsync( IActivityMonitor monitor,
                                                                                            HttpRequest request,
@@ -323,7 +323,8 @@ public class CrisAspNetService : ISingletonAutoService
     /// <param name="request">The incoming request.</param>
     /// <param name="typeFilterName">
     /// The <see cref="ExchangeableRuntimeFilter.Name"/> to use.
-    /// Must be or start with "TypeScript" otherwise an <see cref="ArgumentException"/> is thrown.
+    /// Must be the filter of a client ("Client:{Name}", see <see cref="CrisClientFeature.FilterName"/>) otherwise an
+    /// <see cref="ArgumentException"/> is thrown.
     /// </param>
     /// <param name="skipValidation">
     /// It is safer for <see cref="JsonWriterOptions.SkipValidation"/> to be false except when using generated serialization code.
@@ -335,7 +336,7 @@ public class CrisAspNetService : ISingletonAutoService
                                                                   string typeFilterName,
                                                                   bool? skipValidation = false )
     {
-        Throw.CheckArgument( typeFilterName.StartsWith( "TypeScript" ) );
+        Throw.CheckArgument( IsClientFilterName( typeFilterName ) );
         bool usePascalCase = request.Query["UsePascalCase"].Count != 0;
         bool indented = request.Query["Indented"].Count != 0;
         bool typeLess = request.Query["TypeLess"].Count != 0;
@@ -363,8 +364,9 @@ public class CrisAspNetService : ISingletonAutoService
     /// <summary>
     /// Helper that handles optional "TypeFilterName" and "AllowTrailingCommas" query string arguments
     /// to initialize a new <see cref="PocoJsonImportOptions"/>.
-    /// The <see cref="PocoJsonImportOptions.TypeFilterName"/> must start with "TypeScript" and be an existing
-    /// <see cref="ExchangeableRuntimeFilter"/>: it restricts the types that can be read.
+    /// The <see cref="PocoJsonImportOptions.TypeFilterName"/> is required: it must be the filter of a client of the App (the
+    /// frontier of the client, see <see cref="CrisClientFeature.FilterName"/>). It restricts the types that can be read and
+    /// written: the boundary of "/.cris" is the union of the frontiers of the clients (a caller can only pick one of them).
     /// </summary>
     /// <param name="request">The incoming request.</param>
     /// <param name="messageCollector">The user message collector.</param>
@@ -374,8 +376,14 @@ public class CrisAspNetService : ISingletonAutoService
                                      UserMessageCollector messageCollector,
                                      [NotNullWhen( true )] out PocoJsonImportOptions? importOptions )
     {
-        var typeFilterName = (string?)request.Query["TypeFilterName"] ?? "TypeScript";
-        if( !typeFilterName.StartsWith( "TypeScript" )
+        var typeFilterName = (string?)request.Query["TypeFilterName"];
+        if( typeFilterName == null )
+        {
+            messageCollector.Error( "Missing TypeFilterName: it names the client that sends the command (\"Client:{Name}\").", "Cris.AspNet.MissingTypeFilterName" );
+            importOptions = null;
+            return false;
+        }
+        if( !IsClientFilterName( typeFilterName )
             || !((IPocoDirectoryExchangeGenerated)_pocoDirectory).RuntimeFilters.Any( f => f.Name == typeFilterName ) )
         {
             messageCollector.Error( $"Invalid TypeFilterName '{typeFilterName}'.", "Cris.AspNet.InvalidTypeFilterName" );
@@ -400,7 +408,7 @@ public class CrisAspNetService : ISingletonAutoService
     /// <param name="messageCollector">The message collector to use for errors, warnings and logs.</param>
     /// <param name="payload">The request payload.</param>
     /// <param name="readOptions">
-    /// The reader options. <see cref="PocoJsonImportOptions.TypeFilterName"/> must start with "TypeScript" otherwise
+    /// The reader options. <see cref="PocoJsonImportOptions.TypeFilterName"/> must be the filter of a client otherwise
     /// an <see cref="ArgumentException"/> is thrown.
     /// </param>
     /// <returns>
@@ -413,9 +421,17 @@ public class CrisAspNetService : ISingletonAutoService
                                                                          ReadOnlySequence<byte> payload,
                                                                          PocoJsonImportOptions readOptions )
     {
-        Throw.CheckArgument( readOptions.TypeFilterName.StartsWith( "TypeScript" ) );
+        Throw.CheckArgument( IsClientFilterName( readOptions.TypeFilterName ) );
         return DoStandardReadAsync( monitor, request, pocoDirectory, messageCollector, payload, readOptions );
     }
+
+    /// <summary>
+    /// Gets whether a name is the name of the run time filter of a client ("Client:{Name}", see <see cref="CrisClientFeature.FilterName"/>).
+    /// </summary>
+    /// <param name="name">The name to test.</param>
+    /// <returns>True when the name is a client filter name.</returns>
+    public static bool IsClientFilterName( string name ) => name.Length > CrisClientFeature.FilterPrefix.Length
+                                                             && name.StartsWith( CrisClientFeature.FilterPrefix, StringComparison.Ordinal );
 
     internal static ValueTask<IAbstractCommand?> DoStandardReadAsync( IActivityMonitor monitor,
                                                                       HttpRequest request,

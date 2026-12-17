@@ -81,7 +81,8 @@ public class ExposureAndInlineTests
                                               typeof( CrisAspNetService ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath(),
                                                                         typeof( IPublicCommand ),
-                                                                        typeof( ICultureCommand ) );
+                                                                        typeof( ICultureCommand ) )
+                                  .EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint.
         // Its assembly is in the bin folder of the tests.
         configuration.FirstBinPath.Path = TestHelper.BinFolder;
@@ -96,7 +97,7 @@ public class ExposureAndInlineTests
             pocos.WriteJson( w, command, withType: true, options );
             return await (await runningServer.Client.PostJsonAsync( path, Encoding.UTF8.GetString( w.WrittenSpan ) )).Content.ReadAsStringAsync();
         }
-        var ts = new PocoJsonExportOptions { TypeFilterName = "TypeScript", UseCamelCase = true };
+        var ts = new PocoJsonExportOptions { TypeFilterName = "Client:Client", UseCamelCase = true };
         var net = PocoJsonExportOptions.Default;
 
         // "/.cris/net" reads all the exchangeable types: only the public commands are executed.
@@ -110,7 +111,7 @@ public class ExposureAndInlineTests
         var blocking = background.Submit( TestHelper.Monitor, pocos.Create<IBlockingCommand>(), null );
         try
         {
-            var answer = await PostAsync( "/.cris", pocos.Create<ICultureCommand>( c => c.CurrentCultureName = "fr" ), ts ).WaitAsync( TimeSpan.FromSeconds( 10 ) );
+            var answer = await PostAsync( "/.cris?TypeFilterName=Client:Client", pocos.Create<ICultureCommand>( c => c.CurrentCultureName = "fr" ), ts ).WaitAsync( TimeSpan.FromSeconds( 10 ) );
             answer.ShouldContain( "\"fr\"" );
             blocking.ExecutedCommand.IsCompleted.ShouldBeFalse( "The runner is still busy." );
         }
@@ -129,9 +130,33 @@ public class ExposureAndInlineTests
                                               typeof( IInternalCommand ),
                                               typeof( Handlers ),
                                               typeof( CrisAspNetService ) );
-        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath(),
-                                                                        typeof( IPublicCommand ),
-                                                                        typeof( IInternalCommand ) );
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
+                                  .EnsureCrisFrontier()
+                                  .AddType( typeof( IInternalCommand ) );
         await configuration.GetFailedAutomaticServicesAsync( "Command 'CK.Cris.AspNet.Tests.ExposureAndInlineTests.IInternalCommand' is [Internal]: it cannot be a TypeScript type" );
+    }
+
+    [Test]
+    public async Task an_Internal_command_cannot_be_in_the_frontier_of_a_client_Async()
+    {
+        var configuration = TestHelper.CreateDefaultEngineConfiguration();
+        configuration.FirstBinPath.Types.Add( typeof( IPublicCommand ),
+                                              typeof( IInternalCommand ),
+                                              typeof( Handlers ),
+                                              typeof( CrisAspNetService ) );
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
+                                  .EnsureCrisFrontier( typeof( IPublicCommand ), typeof( IInternalCommand ) );
+        await configuration.GetFailedAutomaticServicesAsync( "'CK.Cris.AspNet.Tests.ExposureAndInlineTests+IInternalCommand, CK.Cris.AspNet.Tests' is [Internal]: a client application can't send it" );
+    }
+
+    [Test]
+    public async Task a_TypeScript_client_of_an_App_that_serves_cris_has_a_frontier_Async()
+    {
+        var configuration = TestHelper.CreateDefaultEngineConfiguration();
+        configuration.FirstBinPath.Types.Add( typeof( IPublicCommand ),
+                                              typeof( Handlers ),
+                                              typeof( CrisAspNetService ) );
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() );
+        await configuration.GetFailedAutomaticServicesAsync( "The TypeScript client 'Client' has the TypeScript of the Cris commands but no \"Cris\" feature" );
     }
 }

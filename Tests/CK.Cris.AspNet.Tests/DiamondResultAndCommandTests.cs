@@ -22,7 +22,7 @@ public class DiamondResultAndCommandTests
         configuration.FirstBinPath.Types.Add( typeof( CrisAspNetService ),
                                               typeof( Cris.Tests.IWithTheResultUnifiedCommand ),
                                               typeof( Cris.Tests.IUnifiedResult ) );
-        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetOutputPath, typeof( Cris.Tests.IWithTheResultUnifiedCommand ) );
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetOutputPath ).EnsureCrisFrontier( typeof( Cris.Tests.IWithTheResultUnifiedCommand ) );
         await configuration.RunSuccessfullyAsync();
 
         var fCommand = targetOutputPath.Combine( "ck-gen/CK/Cris/Tests/WithPocoResultCommand.ts" );

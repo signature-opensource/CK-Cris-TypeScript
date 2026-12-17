@@ -99,7 +99,7 @@ public class CrisRouteTests
                                               typeof( Handlers ),
                                               typeof( AdminPackage ),
                                               typeof( CrisAspNetService ) );
-        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( target, typeof( IAdminCommand ), typeof( IPlainCommand ) );
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( target ).EnsureCrisFrontier( typeof( IAdminCommand ), typeof( IPlainCommand ) );
         // A party: the "HttpEndpoint" feature serves the endpoint.
         // Its assembly is in the bin folder of the tests.
         configuration.FirstBinPath.Path = TestHelper.BinFolder;
@@ -111,11 +111,11 @@ public class CrisRouteTests
         string ToJson( IPoco command )
         {
             var w = new ArrayBufferWriter<byte>();
-            pocoDirectory.WriteJson( w, command, withType: true, new PocoJsonExportOptions { TypeFilterName = "TypeScript", UseCamelCase = true } );
+            pocoDirectory.WriteJson( w, command, withType: true, new PocoJsonExportOptions { TypeFilterName = "Client:Client", UseCamelCase = true } );
             return Encoding.UTF8.GetString( w.WrittenSpan );
         }
         async Task<string> PostAsync( string path, IPoco command )
-            => await (await runningServer.Client.PostJsonAsync( path, ToJson( command ) )).Content.ReadAsStringAsync();
+            => await (await runningServer.Client.PostJsonAsync( path + "?TypeFilterName=Client:Client", ToJson( command ) )).Content.ReadAsStringAsync();
 
         var admin = pocoDirectory.Create<IAdminCommand>( c => c.Value = 1 );
         var plain = pocoDirectory.Create<IPlainCommand>();
