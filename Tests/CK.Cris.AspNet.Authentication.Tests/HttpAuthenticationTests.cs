@@ -29,21 +29,21 @@ namespace CK.Cris.AspNet.Authentication.Tests;
 /// <summary>
 /// Not a session command: it goes to "/.cris". Answers the name of the (unsafe) actor.
 /// </summary>
-public interface IWhoAmIQCommand : ICommand<string>
+public partial interface IWhoAmIQCommand : ICommand<string>
 {
 }
 
 /// <summary>
 /// Answers whether the endpoint accepted the presented token (the user's proof that may be relayed).
 /// </summary>
-public interface IHasAcceptedTokenQCommand : ICommand<bool>
+public partial interface IHasAcceptedTokenQCommand : ICommand<bool>
 {
 }
 
 /// <summary>
 /// Answers the CallerPartyFullName of the request.
 /// </summary>
-public interface IWhoCallsQCommand : ICommand<string?>
+public partial interface IWhoCallsQCommand : ICommand<string?>
 {
 }
 
@@ -63,7 +63,7 @@ public sealed class WhoAmIHandler : ISingletonAutoService
 /// An unsafe command: the <see cref="CrisAuthenticationService"/> checks that its <see cref="IAuthUnsafePart.ActorId"/>
 /// is the one of the current authentication, otherwise the command is not validated.
 /// </summary>
-public interface IUnsafeCommand : ICommand, ICommandAuthUnsafe
+public partial interface IUnsafeCommand : ICommand, ICommandAuthUnsafe
 {
     string UserInfo { get; set; }
 }

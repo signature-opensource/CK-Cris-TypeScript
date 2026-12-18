@@ -17,7 +17,7 @@ using static CK.Testing.MonitorTestHelper;
 namespace CK.Cris.HttpSender.Tests;
 
 
-public interface IFullCommand : ICommand, ICommandAuthNormal, ICommandAuthImpersonation, ICommandAuthDeviceId, ICommandCurrentCulture
+public partial interface IFullCommand : ICommand, ICommandAuthNormal, ICommandAuthImpersonation, ICommandAuthDeviceId, ICommandCurrentCulture
 {
     string Prefix { get; set; }
 }

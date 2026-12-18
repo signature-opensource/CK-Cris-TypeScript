@@ -4,7 +4,7 @@ using CK.Core;
 
 namespace CK.Cris.Tests;
 
-public interface IResult : IPoco
+public partial interface IResult : IPoco
 {
     int Val { get; set; }
 }
@@ -12,7 +12,7 @@ public interface IResult : IPoco
 /// <summary>
 /// Extends the basic result with a <see cref="MoreVal"/>.
 /// </summary>
-public interface IMoreResult : IResult
+public partial interface IMoreResult : IResult
 {
     /// <summary>
     /// Gets or sets the More value.
@@ -20,21 +20,21 @@ public interface IMoreResult : IResult
     int MoreVal { get; set; }
 }
 
-public interface IAnotherResult : IResult
+public partial interface IAnotherResult : IResult
 {
     int AnotherVal { get; set; }
 }
 
-public interface IUnifiedResult : IMoreResult, IAnotherResult { }
+public partial interface IUnifiedResult : IMoreResult, IAnotherResult { }
 
-public interface IWithPocoResultCommand : ICommand<IResult> { }
+public partial interface IWithPocoResultCommand : ICommand<IResult> { }
 
-public interface IWithMorePocoResultCommand : IWithPocoResultCommand, ICommand<IMoreResult> { }
+public partial interface IWithMorePocoResultCommand : IWithPocoResultCommand, ICommand<IMoreResult> { }
 
-public interface IWithAnotherPocoResultCommand : IWithPocoResultCommand, ICommand<IAnotherResult> { }
+public partial interface IWithAnotherPocoResultCommand : IWithPocoResultCommand, ICommand<IAnotherResult> { }
 
-public interface IWithTheResultUnifiedCommand : IWithMorePocoResultCommand, IWithAnotherPocoResultCommand, ICommand<IUnifiedResult> { }
+public partial interface IWithTheResultUnifiedCommand : IWithMorePocoResultCommand, IWithAnotherPocoResultCommand, ICommand<IUnifiedResult> { }
 
 
 // Cannot work: the results are NOT unified in a final type.
-public interface IUnifiedButNotTheResultCommand : IWithMorePocoResultCommand, IWithAnotherPocoResultCommand { }
+public partial interface IUnifiedButNotTheResultCommand : IWithMorePocoResultCommand, IWithAnotherPocoResultCommand { }

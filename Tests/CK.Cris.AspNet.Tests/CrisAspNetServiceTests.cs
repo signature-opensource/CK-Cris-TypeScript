@@ -13,7 +13,7 @@ namespace Other
     /// Test command is in "Other" namespace.
     /// </summary>
     [ExternalName( "Test" )]
-    public interface ITestCommand : ICommand
+    public partial interface ITestCommand : ICommand
     {
         /// <summary>
         /// Gets or sets the value.

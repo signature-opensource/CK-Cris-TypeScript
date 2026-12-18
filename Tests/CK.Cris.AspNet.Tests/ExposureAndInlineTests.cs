@@ -21,29 +21,29 @@ namespace CK.Cris.AspNet.Tests;
 /// services executes inline (it never waits for the background executor).
 /// </summary>
 [TestFixture]
-public class ExposureAndInlineTests
+public partial class ExposureAndInlineTests
 {
-    public interface IPublicCommand : ICommand<string>
+    public partial interface IPublicCommand : ICommand<string>
     {
     }
 
     [Internal]
-    public interface IInternalCommand : ICommand<string>
+    public partial interface IInternalCommand : ICommand<string>
     {
     }
 
     [Private]
-    public interface IPrivateCommand : ICommand<string>
+    public partial interface IPrivateCommand : ICommand<string>
     {
     }
 
     // Its culture is configured by its incoming validation (CrisCultureService).
-    public interface ICultureCommand : ICommand<string>, ICurrentCulturePart
+    public partial interface ICultureCommand : ICommand<string>, ICurrentCulturePart
     {
     }
 
     // Occupies the background executor's runner until it is released.
-    public interface IBlockingCommand : ICommand
+    public partial interface IBlockingCommand : ICommand
     {
     }
 

@@ -14,13 +14,13 @@ using static CK.Testing.MonitorTestHelper;
 namespace CK.Cris.AspNet.Tests;
 
 [TestFixture]
-public class CommandWithCurrentCultureTests
+public partial class CommandWithCurrentCultureTests
 {
     /// <summary>
     /// Secondary <see cref="ICommandCurrentCulture"/> that adds a IsValid property.
     /// </summary>
     [ExternalName( "TestCommand" )]
-    public interface ITestCommand : ICommand<string>, ICommandCurrentCulture
+    public partial interface ITestCommand : ICommand<string>, ICommandCurrentCulture
     {
         /// <summary>
         /// Gets or sets whether this is a valid incoming command.
