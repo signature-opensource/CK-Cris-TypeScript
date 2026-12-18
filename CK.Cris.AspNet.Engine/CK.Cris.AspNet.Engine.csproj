@@ -10,7 +10,7 @@
           TypeScript clients that have the TypeScriptCrisCommandGenerator (of CK.Cris.AspNet) in their type set.
     -->
     <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.1-0.configurator.2.ci.18" />
-    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.1-0.configurator.2.ci.25" />
+    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.1-0.configurator.2.ci.26" />
     <ProjectReference Include="..\CK.Cris.AspNet\CK.Cris.AspNet.csproj" />
   </ItemGroup>
 </Project>
