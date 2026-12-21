@@ -25,14 +25,15 @@ client that gets the TypeScript of the commands has one, there is no implicit fr
 ```jsonc
 // Illustrative names: the "App" client sends the commands of an assembly, "MiniApp" one command.
 "PartyClient": {
-  "App":     { "TypeScript": true, "Cris": { "Frontier": "*, Acme.Front.Commands" } },
-  "MiniApp": { "TypeScript": true, "Cris": { "Frontier": "Acme.Front.IHelloCommand, Acme.Front" } }
+  "App":     { "TypeScript": true, "Cris": { "Frontier": { "Types": [ "*, Acme.Front.Commands" ] } } },
+  "MiniApp": { "TypeScript": true, "Cris": { "Frontier": { "Types": [ "Acme.Front.IHelloCommand, Acme.Front" ] } } }
 }
 ```
 
-The frontier (`CrisClientConfiguration.Frontier`) is written as the frontiers of the Cris channels: a name
+The frontier (`CrisClientConfiguration.Frontier`) is written as the frontiers of the Cris channels, always an object
+(`{ "Types": [...], "ExcludedTypes": [...] }`), each entry a name
 (`"AllExchangeable"`, `"None"` for the protocol only, or a named frontier of the App), assembly qualified type names and
-globs (`"*, Assembly"`), with `"ExcludedTypes"` (see
+globs (`"*, Assembly"`) (see
 [the frontiers](https://github.com/signature-opensource/CK-Cris/blob/stable/CK.Cris.Engine/README.md#the-frontiers-are-parsed-here-checked-twice-and-compiled-with-the-types-of-each-app)).
 
 A frontier written once and extended elsewhere is a named frontier of the App: a deployment that adds a package whose
@@ -41,15 +42,15 @@ it):
 
 ```jsonc
 // The central configuration: the named frontier "Editor", the client's frontier names it.
-"Cris": { "Frontiers": { "Editor": [ "*, Acme.Editor", "*, Acme.Files" ] } },
-// ... "PartyClient": { "App": { "Cris": { "Frontier": "Editor" } } }
+"Cris": { "Frontiers": { "Editor": { "Types": [ "*, Acme.Editor", "*, Acme.Files" ] } } },
+// ... "PartyClient": { "App": { "Cris": { "Frontier": { "Types": [ "Editor" ] } } } }
 
 // The overlay of a deployment that adds a desktop host: the same frontier and its commands.
-// ... "PartyClient": { "App": { "Cris": { "Frontier": [ "Editor", "*, Acme.Desktop" ] } } }
+// ... "PartyClient": { "App": { "Cris": { "Frontier": { "Types": [ "Editor", "*, Acme.Desktop" ] } } } }
 ```
 
 The build compiles the frontier of a client into the run time filter `"Client:{Name}"` (`CrisClientFeature.FilterName`)
-and burns its name in its place:
+(the frontier itself is burnt absent: the run time knows the name of the filter of a client):
 
 - a client receives the public commands only: an `[Internal]` command named by the frontier is an error, the other
   ones that a name or a glob brings leave silently, with the types that require them;

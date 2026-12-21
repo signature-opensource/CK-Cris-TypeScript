@@ -21,8 +21,9 @@ namespace CK.Setup;
 ///   error, the other ones that a name or a glob brings leave silently, with the types that require them), the protocol of
 ///   "/.cris" (<see cref="CrisClientFrontiers.ProtocolTypes"/>), without the types that TypeScript doesn't generate
 ///   (<see cref="TypeScriptInitializer.NotGeneratedTypes"/>).</item>
-///   <item>It is the run time filter "Client:{Name}" of the serialization (<see cref="CrisClientFeature.FilterName"/>), whose
-///   name is burnt in place of the frontier (<see cref="CompiledConfigurationBuilder.Replace"/>): the run time reads a name.</item>
+///   <item>It is the run time filter "Client:{Name}" of the serialization (<see cref="CrisClientFeature.FilterName"/>): the
+///   frontier is burnt absent (<see cref="CompiledConfigurationBuilder.Replace"/>), the run time derives the name of the
+///   filter from the name of the client.</item>
 ///   <item>It is the exact set of the Poco types of the TypeScript of the client (see
 ///   <see cref="TypeScriptInitializer.RestrictPocoTypes"/>).</item>
 ///   <item>The clients, their frontier, their filter and their commands are the <c>"CrisClients"</c> section of the description
@@ -33,8 +34,8 @@ namespace CK.Setup;
 public sealed class CrisClientsAttributeImpl : EngineAttributeImpl<ICachedType, CrisClientsAttribute>
 {
     /// <summary>
-    /// Compiles the frontiers of the clients of the party of the App, registers their filters, burns their names and describes
-    /// them.
+    /// Compiles the frontiers of the clients of the party of the App, registers their filters, burns the frontiers absent and
+    /// describes them.
     /// </summary>
     /// <param name="monitor">The monitor to use.</param>
     /// <param name="app">The App.</param>
@@ -84,7 +85,7 @@ public sealed class CrisClientsAttributeImpl : EngineAttributeImpl<ICachedType, 
                     success = false;
                     continue;
                 }
-                var frontier = CrisFrontier.TryParse( monitor, section );
+                var frontier = CrisFrontier.TryRead( monitor, section );
                 var set = frontier != null ? compiler.TryCompile( monitor, frontier ) : null;
                 if( frontier == null || set == null || !CheckNamedCommands( monitor, directory, frontier ) )
                 {
@@ -94,7 +95,7 @@ public sealed class CrisClientsAttributeImpl : EngineAttributeImpl<ICachedType, 
                 set = typeSystem.SetManager.EmptyExchangeable.IncludeAndExclude( set.NonNullableTypes.Concat( protocol ), excluded );
                 var filterName = CrisClientFeature.FilterPrefix + name;
                 if( !layer.RegisterExchangeableRuntimeFilter( monitor, filterName, set )
-                    || !compiled.Replace( monitor, section.Path[(appPath.Length + 1)..], filterName ) )
+                    || !compiled.Replace( monitor, section.Path[(appPath.Length + 1)..], null ) )
                 {
                     success = false;
                     continue;

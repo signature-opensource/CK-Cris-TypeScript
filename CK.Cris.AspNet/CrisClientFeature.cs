@@ -43,7 +43,8 @@ public sealed class CrisClientConfiguration : IConfigurationModel
 {
     /// <summary>
     /// Gets the frontier of the client: the commands that it can send to "/.cris", and the types that come with them. It is
-    /// written as <c>string|string[]|{ "Types": [...], "ExcludedTypes": [...] }</c>:
+    /// a <see cref="CrisFrontierConfiguration"/>, <c>{ "Types": [...], "ExcludedTypes": [...] }</c>: the union of its "Types"
+    /// minus its "ExcludedTypes", each entry:
     /// <list type="bullet">
     ///   <item>an entry without a comma is a name: <c>"AllExchangeable"</c> (every public command), <c>"None"</c> (no
     ///   command: the protocol only), or a named frontier of the App (the <c>"Frontiers"</c> of the "Cris" singleton, see
@@ -57,12 +58,12 @@ public sealed class CrisClientConfiguration : IConfigurationModel
     /// require them. The protocol of "/.cris" (the call result, its error, the ambient values and their collect command) is
     /// never written: it is always there.
     /// <para>
-    /// This is a Compile value: the build compiles it into the run time filter of the client and burns the name of the filter
-    /// in its place.
+    /// This is a Compile value: the build compiles it into the run time filter of the client ("Client:{Name}",
+    /// <see cref="CrisClientFeature.FilterName"/>) and burns it absent: the run time knows the name of the filter.
     /// </para>
     /// </summary>
     [Compile]
-    public ImmutableConfigurationSection? Frontier { get; init; }
+    public CrisFrontierConfiguration? Frontier { get; init; }
 }
 
 /// <summary>

@@ -64,7 +64,7 @@ public sealed class CrisClientAppBuilderContributor : IAppBuilderContributor
                 success = false;
                 continue;
             }
-            var frontier = CrisFrontier.TryParse( monitor, section );
+            var frontier = CrisFrontier.TryRead( monitor, section );
             success &= frontier != null && _cris.GetFrontiers( c.App ).CheckNames( monitor, frontier );
         }
         return success;
