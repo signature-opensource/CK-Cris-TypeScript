@@ -44,13 +44,13 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
         var frontier = frontiers.Find( name );
         if( frontier == null )
         {
-            monitor.Error( $"The TypeScript client '{name}' has the TypeScript of the Cris commands but no \"{CrisClientAppBuilderContributor.FeatureName}\" feature: its frontier says what it sends to \"/.cris\". Add \"{CrisClientAppBuilderContributor.FeatureName}\": {{ \"{CrisClientAppBuilderContributor.FrontierKey}\": ... }} to the client (\"None\" for the protocol only, \"AllExchangeable\" for every public command, the assemblies of its commands with \"*, Assembly\")." );
+            monitor.Error( $"The TypeScript client '{name}' has the TypeScript of the Cris commands but no \"{CrisClientAppBuilderContributor.FeatureName}\" feature: its frontier says what it sends to \"/.cris\". Add \"{CrisClientAppBuilderContributor.FeatureName}\": {{ \"{CrisClientAppBuilderContributor.FrontierKey}\": {{ \"Types\": [...] }} }} to the client (\"None\" for the protocol only, \"AllExchangeable\" for every public command, the assemblies of its commands with \"*, Assembly\")." );
             return;
         }
         if( !CheckOnlyPublicCommands( monitor, initializer ) ) return;
         initializer.RestrictPocoTypes( frontier.TypeSet,
                                        $"the Cris frontier of the client '{name}'",
-                                       p => $"Add \"*, {p.Type.Assembly.GetName().Name}\" (or the type) to the \"{CrisClientAppBuilderContributor.FeatureName}:{CrisClientAppBuilderContributor.FrontierKey}\" of the client '{name}'." );
+                                       p => $"Add \"*, {p.Type.Assembly.GetName().Name}\" (or the type) to the \"{CrisClientAppBuilderContributor.FeatureName}:{CrisClientAppBuilderContributor.FrontierKey}:Types\" of the client '{name}'." );
         bool success = true;
         // The protocol types that the App has (UserMessageLevel is a Poco type only when a package registers it).
         foreach( var t in CrisClientFrontiers.ProtocolTypes )
