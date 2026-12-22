@@ -80,7 +80,8 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
                                     : null;
             if( exposure != null )
             {
-                monitor.Error( $"Command '{p.ExternalOrCSharpName}' is {exposure}: it cannot be a TypeScript type (it is never received from a client application)." );
+                // A package registers the nullable type: the message names the command.
+                monitor.Error( $"Command '{p.NonNullable.ExternalOrCSharpName}' is {exposure}: it cannot be a TypeScript type (it is never received from a client application)." );
                 success = false;
             }
         }
