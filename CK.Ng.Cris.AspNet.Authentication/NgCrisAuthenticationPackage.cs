@@ -19,7 +19,7 @@ namespace CK.Ng.Cris.AspNet.Authentication;
 /// user info box are single components (<see cref="INgPrivatePageComponent"/>, <see cref="INgUserInfoBoxComponent"/>).
 /// </para>
 /// </summary>
-[TypeScriptPackage]
+[NgPackage]
 [Requires<CrisAspNetAuthenticationPackage, CrisAspNetPackage, ZorroPackage>]
 [NgProviderImport( "inject", From = "@angular/core" )]
 [NgProviderImport( "AuthService, HttpCrisEndpoint" )]

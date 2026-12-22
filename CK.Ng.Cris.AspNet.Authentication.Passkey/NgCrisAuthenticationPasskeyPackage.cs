@@ -2,6 +2,7 @@ using CK.Core;
 using CK.Cris.AspNet.Authentication.Passkey;
 using CK.Ng.Zorro;
 using CK.TypeScript;
+using CK.TS.Angular;
 
 namespace CK.Ng.Cris.AspNet.Authentication.Passkey;
 
@@ -10,7 +11,7 @@ namespace CK.Ng.Cris.AspNet.Authentication.Passkey;
 /// scheme is available and the browser supports passkeys), "Add a passkey" (<c>ck-passkey-registration-button</c>) is
 /// placed by the application where the user manages their account.
 /// </summary>
-[TypeScriptPackage]
+[NgPackage]
 [Requires<NgCrisAuthenticationPackage, ZorroPackage, CrisAspNetAuthenticationPasskeyPackage>]
 public class NgCrisAuthenticationPasskeyPackage : TypeScriptPackage
 {

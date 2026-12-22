@@ -5,7 +5,7 @@ using CK.Ng.Axios;
 
 namespace CK.Ng.Cris.AspNet;
 
-[TypeScriptPackage]
+[NgPackage]
 [Requires<AxiosPackage>]
 [NgProviderImport( "AXIOS, HttpCrisEndpoint" )]
 [NgProviderImport( "inject", From = "@angular/core" )]
