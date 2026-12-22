@@ -9,8 +9,8 @@
           This CK.Cris.AspNet.Engine implements the TypeScriptCrisCommandGeneratorImpl: the TypeScript of the Cris commands, in the
           TypeScript clients that have the TypeScriptCrisCommandGenerator (of CK.Cris.AspNet) in their type set.
     -->
-    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.5" />
-    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.2-0.configurator.0.ci.9" />
+    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.6" />
+    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.2-0.configurator.0.ci.12" />
     <ProjectReference Include="..\CK.Cris.AspNet\CK.Cris.AspNet.csproj" />
   </ItemGroup>
 </Project>
