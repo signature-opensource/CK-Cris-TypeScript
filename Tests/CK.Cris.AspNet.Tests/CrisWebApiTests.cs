@@ -126,9 +126,7 @@ public partial class CrisWebApiTests
                                               typeof( Handlers ),
                                               typeof( RoutedPackage ),
                                               typeof( CrisAspNetService ) );
-        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath( "CrisWebApi" ),
-                                                                        typeof( IPlainApiCommand ),
-                                                                        typeof( IRoutedApiCommand ) )
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath( "CrisWebApi" ) )
                                   .EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint.
         // Its assembly is in the bin folder of the tests.

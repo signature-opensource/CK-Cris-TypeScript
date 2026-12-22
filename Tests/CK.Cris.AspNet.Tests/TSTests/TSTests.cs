@@ -149,11 +149,7 @@ public partial class TSTests
                                               typeof( IWithMessageCommand ),
                                               typeof( IWithUserMessageCommand ),
                                               typeof( CrisAspNetService ) );
-        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath, typeof( ICommand<> ), // Useless but harmless.
-                                                                                           typeof( IBeautifulCommand ),
-                                                                                           typeof( IBuggyCommand ),
-                                                                                           typeof( IWithMessageCommand ),
-                                                                                           typeof( IWithUserMessageCommand ) )
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath )
                                   .EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint.
         // Its assembly is in the bin folder of the tests.

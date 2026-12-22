@@ -54,7 +54,8 @@ public class E2ETests
         // The authentication center side (CK.Testing.Engine.Cris.Authentication): Albert (3712) logs in with "success", the weak
         // "Operator", the passkey ceremonies. The Ng packages bring the session command handlers.
         configuration.FirstBinPath.AddFakeAuthCenter();
-        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath, typeof( IBasicLoginCommand ), typeof( ILogoutSessionCommand ) ).EnsureCrisFrontier();
+        configuration.FirstBinPath.Types.Add( typeof( IBasicLoginCommand ), typeof( ILogoutSessionCommand ) );
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath ).EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint, that enables the Cris authentication and Cris (idempotent:
         // the contribution of the package does it when its real object is in the map).
         configuration.FirstBinPath.Assemblies.Add( AspNetServerTestHelperExtensions.HttpEndpointAssembly );

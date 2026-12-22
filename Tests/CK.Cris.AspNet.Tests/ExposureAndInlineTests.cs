@@ -80,9 +80,7 @@ public partial class ExposureAndInlineTests
                                               typeof( Handlers ),
                                               typeof( CrisCultureService ),
                                               typeof( CrisAspNetService ) );
-        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath(),
-                                                                        typeof( IPublicCommand ),
-                                                                        typeof( ICultureCommand ) )
+        configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
                                   .EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint.
         // Its assembly is in the bin folder of the tests.
@@ -123,17 +121,22 @@ public partial class ExposureAndInlineTests
         await blocking.ExecutedCommand.WaitAsync( TimeSpan.FromSeconds( 10 ) );
     }
 
+    // A package that registers an [Internal] command.
+    [TypeScriptPackage]
+    [RegisterTypeScriptType<IInternalCommand>]
+    public sealed class RegistersInternalCommandPackage : TypeScriptPackage { }
+
     [Test]
     public async Task an_Internal_or_Private_command_cannot_be_a_TypeScript_type_Async()
     {
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         configuration.FirstBinPath.Types.Add( typeof( IPublicCommand ),
                                               typeof( IInternalCommand ),
+                                              typeof( RegistersInternalCommandPackage ),
                                               typeof( Handlers ),
                                               typeof( CrisAspNetService ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
-                                  .EnsureCrisFrontier()
-                                  .AddType( typeof( IInternalCommand ) );
+                                  .EnsureCrisFrontier();
         await configuration.GetFailedAutomaticServicesAsync( "Command 'CK.Cris.AspNet.Tests.ExposureAndInlineTests.IInternalCommand' is [Internal]: it cannot be a TypeScript type" );
     }
 
