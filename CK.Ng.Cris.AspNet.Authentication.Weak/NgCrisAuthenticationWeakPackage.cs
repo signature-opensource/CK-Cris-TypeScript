@@ -11,7 +11,7 @@ namespace CK.Ng.Cris.AspNet.Authentication.Weak;
 /// </summary>
 [TypeScriptPackage]
 [Requires<NgCrisAuthenticationPackage, ZorroPackage>]
-[RegisterTypeScriptType( typeof( IWeakLoginCommand ) )]
+[RegisterTypeScriptType<IWeakLoginCommand>]
 public class NgCrisAuthenticationWeakPackage : TypeScriptPackage
 {
 }

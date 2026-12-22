@@ -17,12 +17,12 @@ namespace CK.Cris.AspNet.Authentication;
 /// </summary>
 [TypeScriptPackage]
 [CrisRoute<ICommandAuthenticationSession>( AuthRoute )]
-[RegisterTypeScriptType( typeof( IRefreshSessionCommand ) )]
-[RegisterTypeScriptType( typeof( ILogoutSessionCommand ) )]
-[RegisterTypeScriptType( typeof( IImpersonateCommand ) )]
-[RegisterTypeScriptType( typeof( IClearImpersonationCommand ) )]
-[RegisterTypeScriptType( typeof( IStartLoginCommand ) )]
-[RegisterTypeScriptType( typeof( IGetLoginSchemesQCommand ) )]
+[RegisterTypeScriptType<IRefreshSessionCommand>]
+[RegisterTypeScriptType<ILogoutSessionCommand>]
+[RegisterTypeScriptType<IImpersonateCommand>]
+[RegisterTypeScriptType<IClearImpersonationCommand>]
+[RegisterTypeScriptType<IStartLoginCommand>]
+[RegisterTypeScriptType<IGetLoginSchemesQCommand>]
 [TypeScriptFile( "AuthService.ts", "AuthService" )]
 public class CrisAspNetAuthenticationPackage : TypeScriptPackage
 {

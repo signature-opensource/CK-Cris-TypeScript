@@ -167,7 +167,7 @@ public partial class ExposureAndInlineTests
 
     // A TypeScript package that registers the protocol's UserMessageLevel for its own TypeScript (as CK.Ng.Zorro does).
     [TypeScriptPackage]
-    [RegisterTypeScriptType( typeof( UserMessageLevel ) )]
+    [RegisterTypeScriptType<UserMessageLevel>]
     public class MessagesPackage : TypeScriptPackage
     {
     }

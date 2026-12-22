@@ -13,10 +13,10 @@ namespace CK.Cris.AspNet.Authentication.Passkey;
 /// </summary>
 [TypeScriptPackage]
 [Requires<CrisAspNetAuthenticationPackage>]
-[RegisterTypeScriptType( typeof( IStartPasskeyLoginCommand ) )]
-[RegisterTypeScriptType( typeof( IPasskeyLoginCommand ) )]
-[RegisterTypeScriptType( typeof( IStartPasskeyRegistrationCommand ) )]
-[RegisterTypeScriptType( typeof( IPasskeyRegistrationCommand ) )]
+[RegisterTypeScriptType<IStartPasskeyLoginCommand>]
+[RegisterTypeScriptType<IPasskeyLoginCommand>]
+[RegisterTypeScriptType<IStartPasskeyRegistrationCommand>]
+[RegisterTypeScriptType<IPasskeyRegistrationCommand>]
 [TypeScriptFile( "PasskeyService.ts", "PasskeyService" )]
 public class CrisAspNetAuthenticationPasskeyPackage : TypeScriptPackage
 {

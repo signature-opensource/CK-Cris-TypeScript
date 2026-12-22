@@ -10,7 +10,7 @@ namespace CK.Ng.Cris.AspNet.Authentication.Basic;
 /// </summary>
 [TypeScriptPackage]
 [Requires<NgCrisAuthenticationPackage, ZorroPackage>]
-[RegisterTypeScriptType( typeof( IBasicLoginCommand ) )]
+[RegisterTypeScriptType<IBasicLoginCommand>]
 public class NgCrisAuthenticationBasicPackage : TypeScriptPackage
 {
 }
