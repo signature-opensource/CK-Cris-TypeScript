@@ -12,9 +12,10 @@ namespace CK.Setup.Cris;
 /// <summary>
 /// The routes of the commands of an App, computed from the <see cref="CrisRouteAttribute"/> declarations of its types: a
 /// product of the App (<see cref="CrisAspNetServiceEngineAttributeImpl.CreateRoutes"/>). It is used by the generated C#
-/// and by the TypeScript generator, so the client and the server always agree.
+/// and by the code of the clients (like the TypeScript of CK.TypeScript.Cris.AspNet), so the client and the server always
+/// agree.
 /// </summary>
-sealed partial class CrisRoutes
+public sealed partial class CrisRoutes
 {
     readonly Dictionary<CrisType, string> _routes;
 

@@ -19,7 +19,7 @@ public class DiamondResultAndCommandTests
         var targetOutputPath = TestHelper.GetTypeScriptInlineTargetProjectPath();
 
         var configuration = TestHelper.CreateDefaultEngineConfiguration( compileOption: Setup.CompileOption.None );
-        configuration.FirstBinPath.Types.Add( typeof( CrisAspNetService ),
+        configuration.FirstBinPath.Types.Add( typeof( HttpCrisEndpointGenerator ),
                                               typeof( Cris.Tests.IWithTheResultUnifiedCommand ),
                                               typeof( Cris.Tests.IUnifiedResult ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetOutputPath ).EnsureCrisFrontier( typeof( Cris.Tests.IWithTheResultUnifiedCommand ) );

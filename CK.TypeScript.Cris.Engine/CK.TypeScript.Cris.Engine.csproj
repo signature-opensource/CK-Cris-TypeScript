@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The TypeScript of the Cris commands, in the TypeScript clients of the App that has the TypeScriptCrisCommandGenerator
+         (of CK.TypeScript.Cris), on the frontiers of the clients (CK.Cris.PartyClient.Engine). -->
+    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.2-0.configurator.0.ci.15" />
+    <ProjectReference Include="..\CK.Cris.PartyClient.Engine\CK.Cris.PartyClient.Engine.csproj" />
+    <ProjectReference Include="..\CK.TypeScript.Cris\CK.TypeScript.Cris.csproj" />
+  </ItemGroup>
+</Project>

@@ -35,7 +35,7 @@ static class LocalHelper
     public static async Task<IStObjMap> CreateServerMapAsync( string testName, Type[] commands, params Type[] otherTypes )
     {
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
-        configuration.FirstBinPath.Types.Add( typeof( CrisAspNetService ),
+        configuration.FirstBinPath.Types.Add( typeof( HttpCrisEndpointGenerator ),
                                               typeof( CrisAspNetAuthenticationPackage ),
                                               typeof( CrisAuthenticationService ),
                                               typeof( AuthenticationInfo ),

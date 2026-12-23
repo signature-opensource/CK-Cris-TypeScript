@@ -2,11 +2,14 @@ using CK.TypeScript;
 using CK.TS.Angular;
 using CK.Core;
 using CK.Ng.Axios;
+using CK.Cris.AspNet;
 
 namespace CK.Ng.Cris.AspNet;
 
 [NgPackage]
 [Requires<AxiosPackage>]
+// The HttpCrisEndpoint that it provides.
+[AlsoRegisterType<HttpCrisEndpointGenerator>]
 [NgProviderImport( "AXIOS, HttpCrisEndpoint" )]
 [NgProviderImport( "inject", From = "@angular/core" )]
 [NgProvider( "{ provide: HttpCrisEndpoint, useFactory: () => new HttpCrisEndpoint( inject( AXIOS ) ) }" )]

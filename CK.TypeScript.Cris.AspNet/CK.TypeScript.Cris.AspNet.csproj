@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The TypeScript of the commands (TypeScriptCrisCommandGenerator) over the HTTP endpoint (CrisAspNetService). -->
+    <ProjectReference Include="..\CK.TypeScript.Cris\CK.TypeScript.Cris.csproj" />
+    <ProjectReference Include="..\CK.Cris.AspNet\CK.Cris.AspNet.csproj" />
+  </ItemGroup>
+</Project>

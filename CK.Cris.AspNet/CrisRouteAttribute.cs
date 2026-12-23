@@ -14,7 +14,8 @@ namespace CK.Cris.AspNet;
 ///   <item>A command that matches no declared route is posted to "/.cris".</item>
 ///   <item>A command that matches two different routes is an error: there is no priority.</item>
 /// </list>
-/// The same declaration is used by the TypeScript generator (the client posts each command to its route) and by the
+/// The same declaration is used by the code of the clients (the client posts each command to its route: the TypeScript of
+/// CK.TypeScript.Cris.AspNet) and by the
 /// <see cref="CrisAspNetService"/> (a command is accepted only on its own route).
 /// </para>
 /// </summary>

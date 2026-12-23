@@ -79,7 +79,7 @@ public partial class ExposureAndInlineTests
                                               typeof( IBlockingCommand ),
                                               typeof( Handlers ),
                                               typeof( CrisCultureService ),
-                                              typeof( CrisAspNetService ) );
+                                              typeof( HttpCrisEndpointGenerator ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
                                   .EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint.
@@ -134,7 +134,7 @@ public partial class ExposureAndInlineTests
                                               typeof( IInternalCommand ),
                                               typeof( RegistersInternalCommandPackage ),
                                               typeof( Handlers ),
-                                              typeof( CrisAspNetService ) );
+                                              typeof( HttpCrisEndpointGenerator ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
                                   .EnsureCrisFrontier();
         await configuration.GetFailedAutomaticServicesAsync( "Command 'CK.Cris.AspNet.Tests.ExposureAndInlineTests.IInternalCommand' is [Internal]: it cannot be a TypeScript type" );
@@ -147,10 +147,10 @@ public partial class ExposureAndInlineTests
         configuration.FirstBinPath.Types.Add( typeof( IPublicCommand ),
                                               typeof( IInternalCommand ),
                                               typeof( Handlers ),
-                                              typeof( CrisAspNetService ) );
+                                              typeof( HttpCrisEndpointGenerator ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
                                   .EnsureCrisFrontier( typeof( IPublicCommand ), typeof( IInternalCommand ) );
-        await configuration.GetFailedAutomaticServicesAsync( "'CK.Cris.AspNet.Tests.ExposureAndInlineTests+IInternalCommand, CK.Cris.AspNet.Tests' is [Internal]: a client application can't send it" );
+        await configuration.GetFailedAutomaticServicesAsync( "'CK.Cris.AspNet.Tests.ExposureAndInlineTests+IInternalCommand, CK.Cris.AspNet.Tests' is [Internal]: a client can't send it" );
     }
 
     [Test]
@@ -161,7 +161,7 @@ public partial class ExposureAndInlineTests
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         configuration.FirstBinPath.Types.Add( typeof( IPublicCommand ),
                                               typeof( Handlers ),
-                                              typeof( CrisAspNetService ),
+                                              typeof( HttpCrisEndpointGenerator ),
                                               typeof( MessagesPackage ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() )
                                   .EnsureCrisFrontier( "None" );
@@ -181,7 +181,7 @@ public partial class ExposureAndInlineTests
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
         configuration.FirstBinPath.Types.Add( typeof( IPublicCommand ),
                                               typeof( Handlers ),
-                                              typeof( CrisAspNetService ) );
+                                              typeof( HttpCrisEndpointGenerator ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath() );
         await configuration.GetFailedAutomaticServicesAsync( "The TypeScript client 'Client' has the TypeScript of the Cris commands but no \"Cris\" feature" );
     }

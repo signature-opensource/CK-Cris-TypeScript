@@ -24,7 +24,7 @@ namespace CK.Cris.AspNet;
 [CrisAspNetServiceEngine]
 [SingletonContainerConfiguredService]
 [AlsoRegisterType<CrisDirectory,
-                  TypeScriptCrisCommandGenerator,
+                  CrisClientFeatureDriver,
                   CommonPocoJsonSupport,
                   RawCrisReceiver,
                   ICrisCallResult,

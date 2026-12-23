@@ -49,7 +49,7 @@ public partial class TypeFilterTests
         configuration.FirstBinPath.Types.Add( typeof( IPlainFilteredCommand ),
                                               typeof( IOtherFilteredCommand ),
                                               typeof( Handlers ),
-                                              typeof( CrisAspNetService ) );
+                                              typeof( HttpCrisEndpointGenerator ) );
         // The default client ("Client:Client") exchanges the IPlainFilteredCommand.
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath ).EnsureCrisFrontier( typeof( IPlainFilteredCommand ) );
         // The "Other" client ("Client:Other") exchanges the IOtherFilteredCommand.

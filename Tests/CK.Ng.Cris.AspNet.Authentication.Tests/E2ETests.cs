@@ -30,7 +30,7 @@ public class E2ETests
         configuration.FirstBinPath.Assemblies.Add( "CK.Ng.Cris.AspNet.Authentication.Basic" );
         configuration.FirstBinPath.Assemblies.Add( "CK.Ng.Cris.AspNet.Authentication.Weak" );
         configuration.FirstBinPath.Assemblies.Add( "CK.Ng.Cris.AspNet.Authentication.Passkey" );
-        configuration.FirstBinPath.Types.Add( typeof( CrisAspNetService ),
+        configuration.FirstBinPath.Types.Add( typeof( HttpCrisEndpointGenerator ),
                                               typeof( CrisAuthenticationService ),
                                               typeof( AuthenticationInfo ),
                                               typeof( AuthenticationInfoDefaultProvider ),

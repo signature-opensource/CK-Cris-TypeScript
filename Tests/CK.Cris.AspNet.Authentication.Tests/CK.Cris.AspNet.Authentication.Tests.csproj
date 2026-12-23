@@ -16,6 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\CK.Cris.AspNet.Authentication\CK.Cris.AspNet.Authentication.csproj" />
-    <ProjectReference Include="..\..\CK.Cris.AspNet.Engine\CK.Cris.AspNet.Engine.csproj" />
+    <ProjectReference Include="..\..\CK.TypeScript.Cris.AspNet.Engine\CK.TypeScript.Cris.AspNet.Engine.csproj" />
   </ItemGroup>
 </Project>

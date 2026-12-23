@@ -148,7 +148,7 @@ public partial class TSTests
                                               typeof( IBuggyCommand ),
                                               typeof( IWithMessageCommand ),
                                               typeof( IWithUserMessageCommand ),
-                                              typeof( CrisAspNetService ) );
+                                              typeof( HttpCrisEndpointGenerator ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( targetProjectPath )
                                   .EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint.

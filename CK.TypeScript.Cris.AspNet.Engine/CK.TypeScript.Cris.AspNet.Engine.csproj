@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The TypeScript of the commands of a client (TypeScriptCrisCode) and the routes of the commands (CrisRoutes). -->
+    <ProjectReference Include="..\CK.TypeScript.Cris.Engine\CK.TypeScript.Cris.Engine.csproj" />
+    <ProjectReference Include="..\CK.Cris.AspNet.Engine\CK.Cris.AspNet.Engine.csproj" />
+    <ProjectReference Include="..\CK.TypeScript.Cris.AspNet\CK.TypeScript.Cris.AspNet.csproj" />
+  </ItemGroup>
+</Project>

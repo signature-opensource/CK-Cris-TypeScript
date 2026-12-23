@@ -98,7 +98,7 @@ public partial class CrisRouteTests
                                               typeof( IPlainCommand ),
                                               typeof( Handlers ),
                                               typeof( AdminPackage ),
-                                              typeof( CrisAspNetService ) );
+                                              typeof( HttpCrisEndpointGenerator ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( target ).EnsureCrisFrontier( typeof( IAdminCommand ), typeof( IPlainCommand ) );
         // A party: the "HttpEndpoint" feature serves the endpoint.
         // Its assembly is in the bin folder of the tests.

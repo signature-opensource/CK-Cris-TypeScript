@@ -89,7 +89,7 @@ public class HttpAuthenticationTests
     {
         target ??= TestHelper.GetTypeScriptInlineTargetProjectPath( "StartAsync" );
         var configuration = TestHelper.CreateDefaultEngineConfiguration();
-        configuration.FirstBinPath.Types.Add( typeof( CrisAspNetService ),
+        configuration.FirstBinPath.Types.Add( typeof( HttpCrisEndpointGenerator ),
                                               typeof( CrisAspNetAuthenticationPackage ),
                                               typeof( CrisAspNetAuthenticationHosting ),
                                               typeof( CrisAuthenticationService ),

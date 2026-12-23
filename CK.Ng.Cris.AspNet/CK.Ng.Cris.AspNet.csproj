@@ -6,6 +6,6 @@
     <PackageReference Include="CK.Ng.Axios" Version="4.0.2-0.configurator.0.ci.13" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\CK.Cris.AspNet\CK.Cris.AspNet.csproj" />
+    <ProjectReference Include="..\CK.TypeScript.Cris.AspNet\CK.TypeScript.Cris.AspNet.csproj" />
   </ItemGroup>
 </Project>

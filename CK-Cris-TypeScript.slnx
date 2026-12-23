@@ -20,6 +20,12 @@
   <Project Path="CK.Cris.AspNet.Engine/CK.Cris.AspNet.Engine.csproj" />
   <Project Path="CK.Cris.AspNet/CK.Cris.AspNet.csproj" />
   <Project Path="CK.Cris.TypeScript/CK.Cris.TypeScript.csproj" />
+  <Project Path="CK.Cris.PartyClient/CK.Cris.PartyClient.csproj" />
+  <Project Path="CK.Cris.PartyClient.Engine/CK.Cris.PartyClient.Engine.csproj" />
+  <Project Path="CK.TypeScript.Cris/CK.TypeScript.Cris.csproj" />
+  <Project Path="CK.TypeScript.Cris.AspNet/CK.TypeScript.Cris.AspNet.csproj" />
+  <Project Path="CK.TypeScript.Cris.AspNet.Engine/CK.TypeScript.Cris.AspNet.Engine.csproj" />
+  <Project Path="CK.TypeScript.Cris.Engine/CK.TypeScript.Cris.Engine.csproj" />
   <Project Path="CK.Cris.WebApi/CK.Cris.WebApi.csproj" />
   <Project Path="CK.Ng.Cris.AspNet.Authentication.Basic/CK.Ng.Cris.AspNet.Authentication.Basic.csproj" />
   <Project Path="CK.Ng.Cris.AspNet.Authentication/CK.Ng.Cris.AspNet.Authentication.csproj" />

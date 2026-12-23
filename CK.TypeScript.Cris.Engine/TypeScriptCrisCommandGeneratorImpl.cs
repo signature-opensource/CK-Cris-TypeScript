@@ -16,13 +16,30 @@ namespace CK.Setup;
 
 /// <summary>
 /// Implements <see cref="TypeScriptCrisCommandGenerator"/>: the TypeScript of the Cris commands, in the TypeScript clients
-/// that have it in their type set. Such a client has a Cris frontier (see <see cref="CK.Cris.AspNet.CrisClientFeature"/>): its
-/// compiled type set is the exact set of the Poco types of the client (<see cref="TypeScriptInitializer.RestrictPocoTypes"/>)
-/// and its filter name is the one that the generated <c>HttpCrisEndpoint</c> sends.
+/// of the App. Such a client has a Cris frontier (see <see cref="CrisClientFeature"/>): its compiled type set is the exact
+/// set of the Poco types of the client (<see cref="TypeScriptInitializer.RestrictPocoTypes"/>). The TypeScript of a client is
+/// a product of the client (<see cref="TypeScriptCrisCode"/>) that a transport extends: its command models and its endpoint.
 /// </summary>
 [ReaDI]
 sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<ICachedType, TypeScriptCrisCommandGeneratorEngineAttribute>
 {
+    /// <summary>
+    /// The types that the TypeScript doesn't generate leave the frontiers of the TypeScript clients of the App, with the types
+    /// that require them (<see cref="TypeScriptInitializer.NotGeneratedTypes"/>).
+    /// </summary>
+    /// <param name="app">The App.</param>
+    /// <param name="narrowing">The narrowing of the frontiers of the clients.</param>
+    /// <param name="clients">The TypeScript clients of the App. Null when the App has no TypeScript client.</param>
+    [ReaDI]
+    public void NarrowClients( AppGenContext app, CrisClientNarrowing narrowing, TypeScriptClients? clients = null )
+    {
+        if( clients == null ) return;
+        foreach( var target in clients.Targets )
+        {
+            narrowing.Exclude( target.Configuration.Name, TypeScriptInitializer.NotGeneratedTypes );
+        }
+    }
+
     /// <summary>
     /// Adds the Cris code generator to the global generators of the TypeScript client.
     /// </summary>
@@ -30,24 +47,23 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
     /// <param name="target">The TypeScript client.</param>
     /// <param name="initializer">The initializer of its TypeScript context.</param>
     /// <param name="crisDirectory">The Cris types of the App.</param>
-    /// <param name="routes">The routes of the commands (the ones of the <see cref="CK.Cris.AspNet.CrisAspNetService"/>).</param>
     /// <param name="frontiers">The compiled frontiers of the clients.</param>
+    /// <returns>The TypeScript of the commands of the client, null on error.</returns>
     [ReaDI]
-    public void AddCrisGenerator( IActivityMonitor monitor,
-                                  TypeScriptGenContext target,
-                                  TypeScriptInitializer initializer,
-                                  ICrisDirectoryServiceEngine crisDirectory,
-                                  CrisRoutes routes,
-                                  CrisClientFrontiers frontiers )
+    public TypeScriptCrisCode? AddCrisGenerator( IActivityMonitor monitor,
+                                                 TypeScriptGenContext target,
+                                                 TypeScriptInitializer initializer,
+                                                 ICrisDirectoryServiceEngine crisDirectory,
+                                                 CrisClientFrontiers frontiers )
     {
         var name = target.Configuration.Name;
         var frontier = frontiers.Find( name );
         if( frontier == null )
         {
-            monitor.Error( $"The TypeScript client '{name}' has the TypeScript of the Cris commands but no \"{CrisClientAppBuilderContributor.FeatureName}\" feature: its frontier says what it sends to \"/.cris\". Add \"{CrisClientAppBuilderContributor.FeatureName}\": {{ \"{CrisClientAppBuilderContributor.FrontierKey}\": {{ \"Types\": [...] }} }} to the client (\"None\" for the protocol only, \"AllExchangeable\" for every public command, the assemblies of its commands with \"*, Assembly\")." );
-            return;
+            monitor.Error( $"The TypeScript client '{name}' has the TypeScript of the Cris commands but no \"{CrisClientAppBuilderContributor.FeatureName}\" feature: its frontier says which commands it sends. Add \"{CrisClientAppBuilderContributor.FeatureName}\": {{ \"{CrisClientAppBuilderContributor.FrontierKey}\": {{ \"Types\": [...] }} }} to the client (\"None\" for the protocol only, \"AllExchangeable\" for every public command, the assemblies of its commands with \"*, Assembly\")." );
+            return null;
         }
-        if( !CheckOnlyPublicCommands( monitor, initializer ) ) return;
+        if( !CheckOnlyPublicCommands( monitor, initializer ) ) return null;
         initializer.RestrictPocoTypes( frontier.TypeSet,
                                        $"the Cris frontier of the client '{name}'",
                                        p => $"Add \"*, {p.Type.Assembly.GetName().Name}\" (or the type) to the \"{CrisClientAppBuilderContributor.FeatureName}:{CrisClientAppBuilderContributor.FrontierKey}:Types\" of the client '{name}'." );
@@ -60,7 +76,10 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
                 success &= initializer.EnsureRegister( monitor, t, mustBePocoType: true );
             }
         }
-        if( success ) initializer.AddGlobalGenerator( new CodeGen( crisDirectory, routes, frontier.FilterName ) );
+        if( !success ) return null;
+        var code = new TypeScriptCrisCode( target, frontier );
+        initializer.AddGlobalGenerator( new CodeGen( crisDirectory, code ) );
+        return code;
     }
 
     // The TypeScript type set is what a client application sends: an [Internal] or [Private] command never belongs to it
@@ -91,8 +110,7 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
     sealed class CodeGen : ITSCodeGenerator
     {
         readonly ICrisDirectoryServiceEngine _crisDirectory;
-        readonly CrisRoutes _routes;
-        readonly string _filterName;
+        readonly TypeScriptCrisCode _code;
         TypeScriptFile? _modelFile;
         // These are defined in Cris/Model.ts.
         // OnResolveType returns theses parts for the implementation (they are implemented by design).
@@ -112,11 +130,10 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
         // as a ___a field by the CrisEndpoint and this is bad...
         //
 
-        public CodeGen( ICrisDirectoryServiceEngine crisDirectory, CrisRoutes routes, string filterName )
+        public CodeGen( ICrisDirectoryServiceEngine crisDirectory, TypeScriptCrisCode code )
         {
             _crisDirectory = crisDirectory;
-            _routes = routes;
-            _filterName = filterName;
+            _code = code;
         }
 
         bool ITSCodeGenerator.StartCodeGeneration( IActivityMonitor monitor, TypeScriptContext context )
@@ -192,16 +209,13 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
                 }
                 e.PocoTypePart.File.Imports.ImportFromFile( EnsureCrisCommandModel( e.Monitor, e.TypeScriptContext ), "CommandModel" );
 
-                // The routes are the ones of the C# side (CrisAspNetServiceEngineAttributeImpl).
-                var crisType = _crisDirectory.Find( e.PrimaryPocoType );
-                var route = crisType != null ? _routes.Find( crisType ) : null;
-
                 var top = e.PocoTypePart.File.Body.CreatePart( top: true );
-                top.Append( "class MyCommandModel extends CommandModel<" ).Append( e.TSGeneratedType.TypeName ).Append( "> {" ).NewLine();
-                if( route != null )
+                top.Append( "class MyCommandModel extends CommandModel<" ).Append( e.TSGeneratedType.TypeName ).Append( "> {" ).NewLine()
+                   .InsertPart( out var members );
+                // A transport adds its members (over HTTP, the route of the command).
+                if( _crisDirectory.Find( e.PrimaryPocoType ) is { } crisType )
                 {
-                    top.Append( "override get route(): string|undefined { return " ).AppendSourceString( route ).Append( "; }" ).NewLine()
-                       .NewLine();
+                    _code.RaiseCommandModelGenerating( new CrisCommandModelEventArgs( e.Monitor, crisType, members ) );
                 }
                 top.Append( "protected override doApplyAmbientValues( command: any, a: any, o: any ): void {" ).NewLine()
                    .InsertPart( out var applyPart )
@@ -501,11 +515,8 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
             {
                 TypeScriptContext context = (TypeScriptContext)sender;
                 var crisEndpoint = GenerateCrisEndpoint( e.Monitor, context, _modelFile );
-                // If there is no Json serialization, we skip the HttpEndpoint as it uses the CTSType.
-                if( context.PocoCodeGenerator.CTSTypeSystem != null )
-                {
-                    GenerateCrisHttpEndpoint( e.Monitor, _modelFile, crisEndpoint, context.PocoCodeGenerator.CTSTypeSystem.CTSType, _filterName );
-                }
+                // A transport generates its endpoint.
+                _code.RaiseEndpointGenerated( new CrisEndpointGeneratedEventArgs( e.Monitor, context, _modelFile, crisEndpoint ) );
             }
         }
 
@@ -744,238 +755,6 @@ sealed partial class TypeScriptCrisCommandGeneratorImpl : EngineAttributeImpl<IC
                         }
                     """ );
             return crisEndPoint;
-        }
-
-        static ITSFileType? GenerateCrisHttpEndpoint( IActivityMonitor monitor,
-                                                      TypeScriptFile modelFile,
-                                                      ITSFileType crisEndpoint,
-                                                      ITSType ctsType,
-                                                      string typeFilterName )
-        {
-            TypeScriptFile fHttpEndpoint = modelFile.Folder.FindOrCreateTypeScriptFile( "HttpCrisEndpoint.ts" );
-            // Importing:
-            // - the Model objects ICommand, ExecutedCommand and CrisError.
-            // - The base CrisEndPoint.
-            // - The IAspNetCrisResult server result model.
-            // - Axios to send/receive the POST.
-            // - The CTSType to serialize/deserialize.
-            // - The IAspNetCrisResultError that must be transformed into a CrisError.
-
-            // The AfterCodeGeneration detect monitor error or fatal.
-            var axios = modelFile.Root.LibraryManager.RegisterLibrary( monitor, "axios", DependencyKind.PeerDependency );
-            if( axios == null ) return null;
-            axios.IsUsed = true;
-
-            fHttpEndpoint.Imports.ImportFromFile( modelFile, "ICommand, ExecutedCommand, CrisError" );
-            fHttpEndpoint.Imports.Import( crisEndpoint );
-            fHttpEndpoint.Imports.EnsureImport( monitor, typeof( ICrisCallResult ) );
-            fHttpEndpoint.Imports.ImportFromLibrary( axios, "AxiosInstance, AxiosHeaders, RawAxiosRequestConfig, isAxiosError" );
-            fHttpEndpoint.Imports.Import( ctsType );
-            fHttpEndpoint.Imports.EnsureImport( monitor, typeof( ICrisResultError ) );
-            fHttpEndpoint.Imports.EnsureImport( monitor, typeof( UserMessageLevel ) );
-
-            fHttpEndpoint.Body.Append( """
-                                const defaultCrisAxiosConfig: RawAxiosRequestConfig = {
-                                    responseType: 'text',
-                                    headers: {
-                                        common: new AxiosHeaders({
-                                        'Content-Type': 'application/json'
-                                        })
-                                    }
-                                };
-
-                                /**
-                                 * A hook on the commands sent by a HttpCrisEndpoint (see HttpCrisEndpoint.addHook).
-                                 * The authentication uses it: it adds the bearer token and updates the session state from the
-                                 * results of the session commands, whoever sends them.
-                                 **/
-                                export interface HttpCrisEndpointHook {
-                                    /**
-                                     * Called before a command is sent (the ambient values command included).
-                                     * @param command The command to send.
-                                     * @returns The headers to add to the request, if any.
-                                     **/
-                                    getHeaders?( command: ICommand<unknown> ): Record<string,string>|undefined;
-                                    /**
-                                     * Called when a command has been executed (or failed), before the sender receives it.
-                                     * @param executed The executed command.
-                                     **/
-                                    onExecuted?( executed: ExecutedCommand<unknown> ): void|Promise<void>;
-                                }
-
-                                """ );
-
-            var httpCrisEndPoint = fHttpEndpoint.CreateType( "HttpCrisEndpoint", null, null );
-            // Letf opened (closer on the part).
-            httpCrisEndPoint.TypePart.Append( $$$"""
-                                /**
-                                * Http Cris Command endpoint. 
-                                **/
-                                export class HttpCrisEndpoint extends CrisEndpoint
-                                {
-                                    #axios: AxiosInstance;
-                                    #crisEndpointUrl : string;
-                                    #query : string;
-                                    #hooks : Array<HttpCrisEndpointHook>;
-
-                                    /**
-                                     * Gets the TypeFilterName that defines the exchangeable set of objects with the backend:
-                                     * the filter of this client, its Cris frontier.
-                                     */
-                                    public get typeFilterName() { return '{{{typeFilterName}}}'; }
-
-                                    /**
-                                     * Replaceable axios configuration.
-                                     */
-                                    public axiosConfig: RawAxiosRequestConfig; 
-
-                                    /**
-                                     * Initializes a new HttpCrisEndpoint.  
-                                     * @param axios The axios instance.
-                                     * @param crisEndpointUrl The url of the "/.cris" route. Defaults to window.location.origin + '/.cris'.
-                                     * A command with a declared route (like "/.cris/auth") is sent to this url followed by the rest of its route.
-                                     */
-                                    constructor( axios: AxiosInstance, crisEndpointUrl?: string )
-                                    {
-                                        super();
-                                        if( !crisEndpointUrl ) crisEndpointUrl = window.location.origin + '/.cris';
-                                        this.#axios = axios;
-                                        const q = crisEndpointUrl.indexOf('?');
-                                        this.#crisEndpointUrl = q < 0 ? crisEndpointUrl : crisEndpointUrl.substring( 0, q );
-                                        this.#query = (q < 0 ? "?" : crisEndpointUrl.substring( q ) + "&") + "TypeFilterName={{{Uri.EscapeDataString( typeFilterName )}}}";
-                                        this.#hooks = [];
-                                        this.axiosConfig = defaultCrisAxiosConfig;
-                                    }
-
-                                    /**
-                                     * Adds a hook on the sent commands. The hooks are called in the order of their registration.
-                                     * @param hook The hook to add.
-                                     */
-                                    public addHook( hook: HttpCrisEndpointHook ): void
-                                    {
-                                        if( this.#hooks.indexOf( hook ) < 0 ) this.#hooks.push( hook );
-                                    }
-
-                                    /**
-                                     * Removes a previously added hook.
-                                     * @param hook The hook to remove.
-                                     * @returns True if the hook has been found and removed, false otherwise.
-                                     */
-                                    public removeHook( hook: HttpCrisEndpointHook ): boolean
-                                    {
-                                        const i = this.#hooks.indexOf( hook );
-                                        if( i < 0 ) return false;
-                                        this.#hooks.splice( i, 1 );
-                                        return true;
-                                    }
-
-                                    /**
-                                     * Gets the url to which a command is sent: the url of its route.
-                                     * @param command The command.
-                                     * @returns The url to use.
-                                     */
-                                    public getCommandUrl( command: ICommand<unknown> ): string
-                                    {
-                                        const route = command.commandModel.route;
-                                        // A declared route is "/.cris/..." (checked by the setup).
-                                        return this.#crisEndpointUrl + (route ? route.substring( 6 ) : "") + this.#query;
-                                    }
-
-                                    protected override async doSendAsync<T>(command: ICommand<T>): Promise<ExecutedCommand<T>>
-                                    {
-                                        let headers: Record<string,string>|undefined;
-                                        for( const h of this.#hooks )
-                                        {
-                                            const more = h.getHeaders?.( command );
-                                            if( more ) headers = { ...headers, ...more };
-                                        }
-                                        const executed = await this.#doSendAsync( command, headers );
-                                        for( const h of this.#hooks )
-                                        {
-                                            // A hook error is logged: the sender always receives its ExecutedCommand.
-                                            try { await h.onExecuted?.( executed ); }
-                                            catch( e ) { console.error( "Error in a HttpCrisEndpoint hook.", e ); }
-                                        }
-                                        return executed;
-                                    }
-
-                                    async #doSendAsync<T>( command: ICommand<T>, headers: Record<string,string>|undefined ): Promise<ExecutedCommand<T>>
-                                    {
-                                        try
-                                        {
-                                            const req = JSON.stringify(CTSType.toTypedJson(command));
-                                            const config = headers
-                                                            ? { ...this.axiosConfig, headers: { ...(<object>this.axiosConfig.headers), ...headers } }
-                                                            : this.axiosConfig;
-                                            const resp = await this.#axios.post(this.getCommandUrl( command ), req, config);
-                                            const netResult = <CrisCallResult>CTSType["CrisCallResult"].nosj( JSON.parse(resp.data) );
-                                            let r = netResult.result;
-                                            if( r instanceof CrisResultError ) 
-                                            {
-                                                const errors = r.errors.filter( m => m.level === UserMessageLevel.Error ).map( m => m.message );
-                                                r = new CrisError(command, r.isValidationError, errors, undefined, netResult.validationMessages, r.logKey);
-                                            }
-                                            return {command: command, result: <T|CrisError>r, validationMessages: netResult.validationMessages, correlationId: netResult.correlationId };
-                                        }
-                                        catch( e )
-                                        {
-                                            var error : Error;
-                                            if( e instanceof Error)
-                                            {
-                                                error = e;
-                                            }
-                                            else
-                                            {
-                                                // Error.cause is a mess. Log it.
-                                                console.error( e );
-                                                error = new Error(`Unhandled error ${e}.`);
-                                            }
-                                            if( !isAxiosError( e ) )
-                                            {
-                                                // The server answered but its response cannot be read.
-                                                return {command, result: new CrisError(command, false, ["Protocol error"], error, undefined, undefined, false )};
-                                            }
-                                            const status = e.response?.status;
-                                            if( status !== undefined && !HttpCrisEndpoint.isTransientStatus( status ) )
-                                            {
-                                                // The server answered with an error: the connection is fine and retrying won't help.
-                                                return {command, result: new CrisError(command, false, [`Server error (HTTP ${status}).`], error, undefined, undefined, false )};
-                                            }
-                                            // No response (network error, timeout) or a transient status.
-                                            const retryAfter = HttpCrisEndpoint.parseRetryAfter( e.response?.headers?.["retry-after"] );
-                                            if( retryAfter !== undefined ) this.setRetryAfter( retryAfter );
-                                            this.setIsConnected(false);
-                                            return {command, result: new CrisError(command, false, ["Communication error"], error )};
-                                        }
-                                    }
-
-                                    /**
-                                     * Gets whether an HTTP status is transient: the request can be retried later.
-                                     * These are 408 (Request Timeout), 429 (Too Many Requests), 502 (Bad Gateway),
-                                     * 503 (Service Unavailable) and 504 (Gateway Timeout).
-                                     * @param status The HTTP status.
-                                     * @returns True if the status is transient.
-                                     */
-                                    public static isTransientStatus( status: number ): boolean
-                                    {
-                                        return status === 408 || status === 429 || status === 502 || status === 503 || status === 504;
-                                    }
-
-                                    /**
-                                     * Parses a Retry-After header value (delay in seconds or HTTP date).
-                                     * @param value The header value.
-                                     * @returns The delay in milliseconds or undefined.
-                                     */
-                                    static parseRetryAfter( value: unknown ): number|undefined
-                                    {
-                                        if( typeof value !== "string" || value.length === 0 ) return undefined;
-                                        const seconds = Number( value );
-                                        if( !Number.isNaN( seconds ) ) return seconds >= 0 ? seconds * 1000 : undefined;
-                                        const date = Date.parse( value );
-                                        return Number.isNaN( date ) ? undefined : Math.max( 0, date - Date.now() );
-                                    }
-                                """ );
-            return httpCrisEndPoint;
         }
     }
 

@@ -1,6 +1,5 @@
 using CK.Cris;
 using CK.Cris.AmbientValues;
-using CK.Cris.AspNet;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,8 +19,8 @@ namespace CK.Setup;
 public sealed record CrisClientFrontier( string Name, string Frontier, string FilterName, IPocoTypeSet TypeSet, IReadOnlyList<string> Commands );
 
 /// <summary>
-/// The compiled frontiers of the clients of an App, by client name (see <see cref="CrisClientsAttributeImpl"/>): the TypeScript
-/// of the commands (<see cref="TypeScriptCrisCommandGenerator"/>) takes the frontier of its client.
+/// The compiled frontiers of the clients of an App, by client name (see <see cref="CrisClientsAttributeImpl"/>), a product of
+/// the App: a technology of the clients (like the TypeScript of the commands) takes the frontier of its client.
 /// </summary>
 public sealed class CrisClientFrontiers
 {
@@ -31,9 +30,9 @@ public sealed class CrisClientFrontiers
     public const string DescriptionSection = "CrisClients";
 
     /// <summary>
-    /// The protocol of "/.cris", in the type set of every client: the call result, its error, the ambient values and their
-    /// collect command, and the level of a user message (the TypeScript of the protocol uses it: <c>SimpleUserMessage</c>,
-    /// <c>CrisResultError</c>, <c>HttpCrisEndpoint</c>; it is a Poco type of the App only when a package registers it).
+    /// The protocol of a client, in the type set of every client: the call result, its error, the ambient values and their
+    /// collect command, and the level of a user message (the messages of a result and of its error carry it; it is a Poco
+    /// type of the App only when a package registers it).
     /// </summary>
     public static IReadOnlyList<Type> ProtocolTypes { get; } = new[] { typeof( ICrisCallResult ), typeof( ICrisResultError ), typeof( IAmbientValues ), typeof( IAmbientValuesCollectCommand ), typeof( CK.Core.UserMessageLevel ) };
 

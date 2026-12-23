@@ -10,7 +10,7 @@ namespace CK.Setup.Cris;
 
 /// <summary>
 /// The engine of <see cref="CrisAspNetService"/> (through its <see cref="CrisAspNetServiceEngineAttribute"/>), in every
-/// App that contains it: computes the routes of the commands (<see cref="CrisRoutes"/>, that the TypeScript generator
+/// App that contains it: computes the routes of the commands (<see cref="CrisRoutes"/>, that the code of the clients
 /// takes), sets them in the description of the commands (<see cref="CrisDescription"/>) and generates the
 /// <see cref="CrisAspNetService.ICrisRouteImpl"/> on the commands.
 /// </summary>

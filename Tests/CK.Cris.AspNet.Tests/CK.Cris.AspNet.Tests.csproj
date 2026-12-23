@@ -12,7 +12,7 @@
     <PackageReference Include="CK.Testing.Engine.HttpEndpoint" Version="25.0.2-0.configurator.0.ci.7" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\CK.Cris.AspNet.Engine\CK.Cris.AspNet.Engine.csproj" />
+    <ProjectReference Include="..\..\CK.TypeScript.Cris.AspNet.Engine\CK.TypeScript.Cris.AspNet.Engine.csproj" />
     <ProjectReference Include="..\..\CK.Cris.WebApi\CK.Cris.WebApi.csproj" />
   </ItemGroup>
 </Project>

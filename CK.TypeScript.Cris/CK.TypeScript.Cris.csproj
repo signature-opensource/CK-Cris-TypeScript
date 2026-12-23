@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The TypeScript technology: its engine extends the TypeScript of the Poco types. -->
+    <PackageReference Include="CK.TypeScript" Version="4.0.2-0.configurator.0.ci.15" />
+    <ProjectReference Include="..\CK.Cris.PartyClient\CK.Cris.PartyClient.csproj" />
+  </ItemGroup>
+</Project>

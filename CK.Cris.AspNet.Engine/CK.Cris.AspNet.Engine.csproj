@@ -5,12 +5,8 @@
     <LangVersion>11</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <!--
-          This CK.Cris.AspNet.Engine implements the TypeScriptCrisCommandGeneratorImpl: the TypeScript of the Cris commands, in the
-          TypeScript clients that have the TypeScriptCrisCommandGenerator (of CK.Cris.AspNet) in their type set.
-    -->
+    <!-- The routes of the commands (CrisRoutes) and the ICrisRouteImpl generated on them. -->
     <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.7" />
-    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.2-0.configurator.0.ci.15" />
     <ProjectReference Include="..\CK.Cris.AspNet\CK.Cris.AspNet.csproj" />
   </ItemGroup>
 </Project>

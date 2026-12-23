@@ -125,7 +125,7 @@ public partial class CrisWebApiTests
                                               typeof( IMockCommand ),
                                               typeof( Handlers ),
                                               typeof( RoutedPackage ),
-                                              typeof( CrisAspNetService ) );
+                                              typeof( HttpCrisEndpointGenerator ) );
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( TestHelper.GetTypeScriptInlineTargetProjectPath( "CrisWebApi" ) )
                                   .EnsureCrisFrontier();
         // A party: the "HttpEndpoint" feature serves the endpoint.

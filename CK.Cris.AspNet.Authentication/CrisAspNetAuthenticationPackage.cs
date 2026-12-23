@@ -16,6 +16,8 @@ namespace CK.Cris.AspNet.Authentication;
 /// </para>
 /// </summary>
 [TypeScriptPackage]
+// The AuthService hooks the HttpCrisEndpoint.
+[AlsoRegisterType<HttpCrisEndpointGenerator>]
 [CrisRoute<ICommandAuthenticationSession>( AuthRoute )]
 [RegisterTypeScriptType<IRefreshSessionCommand>]
 [RegisterTypeScriptType<ILogoutSessionCommand>]

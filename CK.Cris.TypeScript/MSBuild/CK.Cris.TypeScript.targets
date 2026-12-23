@@ -1,6 +1,6 @@
 <Project>
   <Target Name="CK_Cris_TypeScript_IsDeprecated" BeforeTargets="ResolveAssemblyReferences">
     <Error Code="CKDEPRECATED"
-           Text="Package 'CK.Cris.TypeScript' is deprecated and must be replaced by 'CK.Cris.AspNet': see https://github.com/signature-opensource/CK-Cris-TypeScript/blob/stable/CK.Cris.AspNet/README.md." />
+           Text="Package 'CK.Cris.TypeScript' is deprecated and must be replaced by 'CK.TypeScript.Cris.AspNet': see https://github.com/signature-opensource/CK-Cris-TypeScript/blob/stable/CK.TypeScript.Cris.AspNet/README.md." />
   </Target>
 </Project>
