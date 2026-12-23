@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The routes of the commands (CrisRoutes) and the ICrisRouteImpl generated on them. -->
-    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.7" />
+    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.11" />
     <ProjectReference Include="..\CK.Cris.AspNet\CK.Cris.AspNet.csproj" />
   </ItemGroup>
 </Project>
