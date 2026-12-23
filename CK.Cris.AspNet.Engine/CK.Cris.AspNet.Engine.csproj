@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The routes of the commands (CrisRoutes) and the ICrisRouteImpl generated on them. -->
-    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.11" />
+    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.13" />
     <!-- The engine of the clients' frontiers: the model references CK.Cris.PartyClient. -->
     <ProjectReference Include="..\CK.Cris.PartyClient.Engine\CK.Cris.PartyClient.Engine.csproj" />
     <ProjectReference Include="..\CK.Cris.AspNet\CK.Cris.AspNet.csproj" />
