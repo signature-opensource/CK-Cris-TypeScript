@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The configurator's plugin of CK.Cris (the frontiers, their compiler): this one completes it for the clients. -->
-    <PackageReference Include="CK.Cris.CKonf" Version="3.0.2-0.configurator.0.ci.17" />
+    <PackageReference Include="CK.Cris.CKonf" Version="3.0.2-0.configurator.0.ci.18" />
   </ItemGroup>
   <ItemGroup>
     <!-- The rule of the clients (CrisClientFrontiers). -->
