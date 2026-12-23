@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CK.CKonf" Version="36.0.4-0.configurator.0.ci.16" />
+    <PackageReference Include="CK.Testing.Nunit" Version="18.0.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.3.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The two plugins of the clients' frontiers (it brings CK.Cris.PartyClient.CKonf and CK.Cris.CKonf). -->
+    <ProjectReference Include="..\..\CK.TypeScript.Cris.CKonf\CK.TypeScript.Cris.CKonf.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The frontiers of the clients. -->
+    <ProjectReference Include="..\CK.Cris.PartyClient.CKonf\CK.Cris.PartyClient.CKonf.csproj" />
+    <!-- The TypeScript of the commands (its narrowing) and, through it, the selection of the TypeScript packages of a client. -->
+    <ProjectReference Include="..\CK.TypeScript.Cris.Engine\CK.TypeScript.Cris.Engine.csproj" />
+  </ItemGroup>
+</Project>

@@ -52,3 +52,6 @@ A transport of the commands reads and writes a request of a client with the filt
 frontier, their filter and their commands are the "CrisClients" section of the description of the App.
 
 The implementation is in [CK.Cris.PartyClient.Engine](../CK.Cris.PartyClient.Engine/README.md).
+
+The configurator checks the frontier of a client as the build does (an `[Internal]` command that it names): see its
+plugin [CK.Cris.PartyClient.CKonf](../CK.Cris.PartyClient.CKonf/README.md).

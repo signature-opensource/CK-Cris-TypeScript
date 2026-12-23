@@ -21,6 +21,11 @@ frontier of each client with the types of its App.
 A technology of the clients takes `CrisClientFrontiers` and finds the frontier of its client
 (`CrisClientFrontiers.Find`).
 
+The rule of the clients is public, for the configurator's plugin ([CK.Cris.PartyClient.CKonf](../CK.Cris.PartyClient.CKonf/README.md),
+that checks a frontier before the build as the build does): `CrisClientFrontiers.GetClientSet` (the type set of a client
+from its compiled frontier and its narrowing), `CrisClientFrontiers.GetInternalCommands` (the `[Internal]` commands that
+a frontier names) and `InternalCommandMessage` (their error).
+
 ## The check of the configuration
 
 `CrisClientAppBuilderContributor` checks the frontiers of the clients when the App builder reads the "ckonf.jsonc" (so

@@ -76,10 +76,6 @@ public sealed class CrisClientsAttributeImpl : EngineAttributeImpl<ICachedType, 
         using( monitor.OpenInfo( $"Compiling the frontiers of the Cris clients of {app}." ) )
         {
             var typeSystem = compiler.TypeSystem;
-            var protocol = CrisClientFrontiers.ProtocolTypes.Select( t => typeSystem.FindByType( t ) ).OfType<IPocoType>().ToArray();
-            var notPublic = directory.CrisTypes.Where( t => IsCommand( t ) && t.Exposure != CrisExposure.Public )
-                                               .Select( t => (IPocoType)t.CrisPocoType )
-                                               .ToArray();
             var appPath = app.Configuration.Path;
             bool success = true;
             foreach( var (name, client) in declared )
@@ -94,13 +90,12 @@ public sealed class CrisClientsAttributeImpl : EngineAttributeImpl<ICachedType, 
                 }
                 var frontier = CrisFrontier.TryRead( monitor, section );
                 var set = frontier != null ? compiler.TryCompile( monitor, frontier ) : null;
-                if( frontier == null || set == null || !CheckNamedCommands( monitor, directory, frontier ) )
+                if( frontier == null || set == null || !CheckNamedCommands( monitor, compiler, frontier ) )
                 {
                     success = false;
                     continue;
                 }
-                var excluded = notPublic.Concat( narrowing.Value.GetExcluded( name ).Select( t => typeSystem.FindByType( t ) ).OfType<IPocoType>() );
-                set = typeSystem.SetManager.EmptyExchangeable.IncludeAndExclude( set.NonNullableTypes.Concat( protocol ), excluded );
+                set = CrisClientFrontiers.GetClientSet( set, narrowing.Value.GetExcluded( name ).Select( typeSystem.FindByType ).OfType<IPocoType>() );
                 var filterName = CrisClientFeature.FilterPrefix + name;
                 if( !layer.RegisterExchangeableRuntimeFilter( monitor, filterName, set )
                     || !compiled.Replace( monitor, section.Path[(appPath.Length + 1)..], null ) )
@@ -130,35 +125,15 @@ public sealed class CrisClientsAttributeImpl : EngineAttributeImpl<ICachedType, 
 
     static bool IsCommand( CrisType t ) => t.Kind is CrisPocoKind.Command or CrisPocoKind.CommandWithResult;
 
-    // A command named by the frontier of a client must be public: a client never sends an [Internal] one (a transport of the
-    // commands refuses it). The compiler refuses the [Private] ones. The commands that come through a glob or a name leave silently.
-    static bool CheckNamedCommands( IActivityMonitor monitor, ICrisDirectoryServiceEngine directory, CrisFrontier frontier )
+    // A command named by the frontier of a client must be public (see CrisClientFrontiers.GetInternalCommands).
+    static bool CheckNamedCommands( IActivityMonitor monitor, CrisFrontierCompiler compiler, CrisFrontier frontier )
     {
         bool success = true;
-        foreach( var e in frontier.Types )
+        foreach( var e in CrisClientFrontiers.GetInternalCommands( compiler, frontier ) )
         {
-            if( e.Kind != CrisFrontierEntryKind.Type || FindCrisType( directory, e ) is not CrisType t || !IsCommand( t ) ) continue;
-            if( t.Exposure == CrisExposure.Internal )
-            {
-                monitor.Error( $"'{frontier.Path}': '{e.Text}' is [Internal]: a client can't send it (a client sends the public commands only)." );
-                success = false;
-            }
+            monitor.Error( CrisClientFrontiers.InternalCommandMessage( frontier.Path, e ) );
+            success = false;
         }
         return success;
-    }
-
-    static CrisType? FindCrisType( ICrisDirectoryServiceEngine directory, CrisFrontierEntry e )
-    {
-        var typeName = e.TypeName!.Replace( '+', '.' );
-        foreach( var t in directory.CrisTypes )
-        {
-            var p = t.CrisPocoType;
-            if( p.SecondaryTypes.Select( s => s.Type ).Prepend( p.Type ).Any( i => typeName.Equals( i.FullName?.Replace( '+', '.' ), StringComparison.Ordinal )
-                                                                                   && e.AssemblyName!.Equals( i.Assembly.GetName().Name, StringComparison.OrdinalIgnoreCase ) ) )
-            {
-                return t;
-            }
-        }
-        return null;
     }
 }

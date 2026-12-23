@@ -1,5 +1,7 @@
+using CK.Core;
 using CK.Cris;
 using CK.Cris.AmbientValues;
+using CK.Setup.Cris;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,6 +37,56 @@ public sealed class CrisClientFrontiers
     /// type of the App only when a package registers it).
     /// </summary>
     public static IReadOnlyList<Type> ProtocolTypes { get; } = new[] { typeof( ICrisCallResult ), typeof( ICrisResultError ), typeof( IAmbientValues ), typeof( IAmbientValuesCollectCommand ), typeof( CK.Core.UserMessageLevel ) };
+
+    /// <summary>
+    /// Gets the type set of a client from the type set of its frontier: what a client sends and receives, the public
+    /// commands only (the other ones leave with the types that require them), the protocol of a client
+    /// (<see cref="ProtocolTypes"/>), without the types that a technology of the client doesn't handle.
+    /// </summary>
+    /// <param name="frontier">The compiled frontier of the client (<see cref="CrisFrontierCompiler"/>).</param>
+    /// <param name="narrowing">The types that a technology of the client doesn't handle (<see cref="CrisClientNarrowing"/>).</param>
+    /// <returns>The type set of the client.</returns>
+    public static IPocoTypeSet GetClientSet( IPocoTypeSet frontier, IEnumerable<IPocoType> narrowing )
+    {
+        Throw.CheckNotNullArgument( frontier );
+        Throw.CheckNotNullArgument( narrowing );
+        var typeSystem = frontier.TypeSystem;
+        var protocol = ProtocolTypes.Select( typeSystem.FindByType ).OfType<IPocoType>();
+        var notPublic = typeSystem.AllNonNullableTypes.OfType<IPrimaryPocoType>()
+                                                      .Where( p => CrisType.IsCommand( p ) && CrisType.GetExposure( p ) != CrisExposure.Public );
+        return typeSystem.SetManager.EmptyExchangeable.IncludeAndExclude( frontier.NonNullableTypes.Concat( protocol ), notPublic.Concat( narrowing ) );
+    }
+
+    /// <summary>
+    /// Gets the <c>[Internal]</c> commands that a frontier names (its <see cref="CrisFrontierEntryKind.Type"/> entries): a
+    /// client never sends them (a transport of the commands refuses them), they are errors (see <see cref="InternalCommandMessage"/>).
+    /// The compiler refuses the <c>[Private]</c> ones. The commands that come through a glob or a name leave silently.
+    /// </summary>
+    /// <param name="compiler">The compiler of the frontiers of the App.</param>
+    /// <param name="frontier">The frontier of a client.</param>
+    /// <returns>The entries that name an <c>[Internal]</c> command.</returns>
+    public static IEnumerable<CrisFrontierEntry> GetInternalCommands( CrisFrontierCompiler compiler, CrisFrontier frontier )
+    {
+        Throw.CheckNotNullArgument( compiler );
+        Throw.CheckNotNullArgument( frontier );
+        foreach( var e in frontier.Types )
+        {
+            if( e.Kind != CrisFrontierEntryKind.Type ) continue;
+            var primary = compiler.FindType( e ) switch { IPrimaryPocoType p => p, ISecondaryPocoType s => s.PrimaryPocoType, _ => null };
+            if( primary != null && CrisType.IsCommand( primary ) && CrisType.GetExposure( primary ) == CrisExposure.Internal )
+            {
+                yield return e;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the error of an <c>[Internal]</c> command that the frontier of a client names (see <see cref="GetInternalCommands"/>).
+    /// </summary>
+    /// <param name="frontierPath">The path of the frontier.</param>
+    /// <param name="entry">The entry that names the command.</param>
+    /// <returns>The message.</returns>
+    public static string InternalCommandMessage( string frontierPath, CrisFrontierEntry entry ) => $"'{frontierPath}': '{entry.Text}' is [Internal]: a client can't send it (a client sends the public commands only).";
 
     readonly IReadOnlyDictionary<string, CrisClientFrontier> _clients;
 
