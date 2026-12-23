@@ -11,7 +11,9 @@ It runs after the analyzer of CK.Cris.CKonf (the analyzers run in the dependency
 the frontiers whose owner is the "Cris" feature of a client (`CrisClientConfiguration`):
 
 - an `[Internal]` command that the frontier names is an error on its entry, with the fix "RemoveEntry": a client sends
-  the public commands only (the ones that a name or a glob brings leave silently, as in the build).
+  the public commands only (the ones that a name or a glob brings leave silently, as in the build);
+- the preview "Commands" of CK.Cris.CKonf is replaced by the commands of the type set of the client: its public commands,
+  with the collect command of the protocol (`CKonfReport.RemovePreviews`, `CrisFrontierAnalyzer.AddCommandsPreview`).
 
 ## The frontier of a client, for the technologies of the clients
 

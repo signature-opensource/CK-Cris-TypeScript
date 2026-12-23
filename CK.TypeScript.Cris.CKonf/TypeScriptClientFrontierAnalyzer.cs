@@ -21,6 +21,8 @@ namespace CK.Setup;
 ///   <item>A type that an entry of its <c>"ExcludedTypes"</c> names (the type or its assembly) is an error on this entry,
 ///   with the fix "RemoveEntry" (or exclude the package from the client: the user's choice).</item>
 ///   <item>The preview "Needed by its packages" lists them, with the same fixes.</item>
+///   <item>The preview "Commands" becomes the commands of the client without the types that its TypeScript doesn't
+///   generate (<see cref="TypeScriptInitializer.NotGeneratedTypes"/>).</item>
 /// </list>
 /// </summary>
 public sealed class TypeScriptClientFrontierAnalyzer : ICKonfSectionAnalyzer
@@ -56,6 +58,9 @@ public sealed class TypeScriptClientFrontierAnalyzer : ICKonfSectionAnalyzer
             }
         }
         var set = client.GetClientSet( TypeScriptInitializer.NotGeneratedTypes );
+        // The commands of the client without the types that its TypeScript doesn't generate (and the commands that require them).
+        report.RemovePreviews( CrisFrontierAnalyzer.CommandsPreview );
+        CrisFrontierAnalyzer.AddCommandsPreview( report, set );
         var typeSystem = set.TypeSystem;
         // The Poco types registered outside the frontier, with the packages that register them.
         var missing = new Dictionary<IPocoType, List<Type>>();

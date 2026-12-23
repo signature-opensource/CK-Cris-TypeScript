@@ -8,7 +8,9 @@ namespace CK.Setup;
 /// Analyzes the frontier of a client (a <see cref="CrisFrontierConfiguration"/> whose owner is a
 /// <see cref="CrisClientConfiguration"/>) after the analyzer of CK.Cris.CKonf (<see cref="CrisFrontierAnalyzer"/>): a
 /// client sends the public commands only, an <c>[Internal]</c> command that the frontier names is an error (fix:
-/// "RemoveEntry"), as the build finds it (<see cref="CrisClientFrontiers.GetInternalCommands"/>).
+/// "RemoveEntry"), as the build finds it (<see cref="CrisClientFrontiers.GetInternalCommands"/>). The preview "Commands"
+/// (<see cref="CrisFrontierAnalyzer.CommandsPreview"/>) becomes the commands of the type set of the client
+/// (<see cref="CrisClientFrontierSection.GetClientSet"/>): its public commands, with the protocol.
 /// </summary>
 public sealed class CrisClientFrontierAnalyzer : ICKonfSectionAnalyzer
 {
@@ -24,5 +26,8 @@ public sealed class CrisClientFrontierAnalyzer : ICKonfSectionAnalyzer
                                CrisClientFrontiers.InternalCommandMessage( client.Frontier.Path, e ),
                                CKonfReport.RemoveEntryFix );
         }
+        // The commands that the client sends: its public ones only (with the collect command of the protocol).
+        report.RemovePreviews( CrisFrontierAnalyzer.CommandsPreview );
+        CrisFrontierAnalyzer.AddCommandsPreview( report, client.GetClientSet( [] ) );
     }
 }

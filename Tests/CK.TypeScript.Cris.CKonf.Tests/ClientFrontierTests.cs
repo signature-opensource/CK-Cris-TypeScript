@@ -122,6 +122,18 @@ public class ClientFrontierTests
     }
 
     [Test]
+    public void the_commands_of_a_client_are_its_public_ones()
+    {
+        var report = Analyze( NoTypeScriptPath, $$"""{ "Types": [ "*, {{Asm}}" ] }""" );
+        var commands = Commands( report );
+        commands.ShouldContain( c => c.EndsWith( "IPingCommand" ) );
+        commands.ShouldContain( c => c.EndsWith( "IGetDataCommand" ) );
+        commands.ShouldNotContain( c => c.EndsWith( "IAdminCommand" ) );
+        // The same for a TypeScript client.
+        Commands( Analyze( ClientPath, $$"""{ "Types": [ "*, {{Asm}}" ] }""" ) ).ShouldBe( commands );
+    }
+
+    [Test]
     public void a_frontier_that_is_not_the_one_of_a_client_is_not_analyzed_by_the_clients_plugins()
     {
         var (host, app) = GetApp();
@@ -132,6 +144,8 @@ public class ClientFrontierTests
                                                      app ) );
         report.Problems.ShouldBeEmpty();
         report.Previews.ShouldNotContain( p => p.Group == TypeScriptClientFrontierAnalyzer.NeededPreview );
+        // Not a client's frontier: its commands are all the ones that it lets through.
+        Commands( report ).ShouldContain( c => c.EndsWith( "IAdminCommand" ) );
     }
 
     [Test]
@@ -175,6 +189,8 @@ public class ClientFrontierTests
         var report = Analyze( NoTypeScriptPath, $$"""{ "Types": [ "{{NS}}.IPingCommand, {{Asm}}" ] }""" );
         report.Problems.ShouldBeEmpty();
     }
+
+    static string[] Commands( CKonfReport report ) => report.Previews.Where( p => p.Group == CrisFrontierAnalyzer.CommandsPreview ).Select( p => p.Text ).ToArray();
 
     static ImmutableConfigurationSection Section( string path, string json )
     {

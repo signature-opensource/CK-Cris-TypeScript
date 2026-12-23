@@ -19,6 +19,8 @@ registers `TypeScriptClientFrontierAnalyzer`, that finds them before the build:
 - a registered Poco type that an entry of the `"ExcludedTypes"` excludes (the type or the glob of its assembly) is an
   error on this entry, with the fix "RemoveEntry" (or the user excludes the package from the client);
 - the preview group "Needed by its packages" (`TypeScriptClientFrontierAnalyzer.NeededPreview`) lists them, with the
-  same fixes.
+  same fixes;
+- the preview "Commands" becomes the commands of the client without the types that its TypeScript doesn't generate
+  (a command that requires a `FormattedString`, an `MCString` or a `CodeString` leaves with it).
 
 What the TypeScript code generators register stays the build's.
