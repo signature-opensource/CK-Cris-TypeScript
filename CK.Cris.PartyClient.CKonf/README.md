@@ -10,7 +10,8 @@ when the frontier is the one of a client, with the rule of the clients of
 It runs after the analyzer of CK.Cris.CKonf (the analyzers run in the dependency order of their assemblies) and analyzes
 the frontiers whose owner is the "Cris" feature of a client (`CrisClientConfiguration`):
 
-- an `[Internal]` command that the frontier names is an error on its entry, with the fix "RemoveEntry": a client sends
+- an `[Internal]` command that the frontier names is refused (its entry's state, `CKonfReport.SetEntryState`) with an
+  error on its entry, with the fix "RemoveEntry": a client sends
   the public commands only (the ones that a name or a glob brings leave silently, as in the build);
 - the preview "Commands" of CK.Cris.CKonf is replaced by the commands of the type set of the client: its public commands,
   with the collect command of the protocol (`CKonfReport.RemovePreviews`, `CrisFrontierAnalyzer.AddCommandsPreview`).

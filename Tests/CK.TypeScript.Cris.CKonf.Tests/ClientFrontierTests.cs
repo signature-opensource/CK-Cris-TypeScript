@@ -112,6 +112,8 @@ public class ClientFrontierTests
         p.Level.ShouldBe( LogLevel.Error );
         p.Fix.ShouldBe( CKonfReport.RemoveEntryFix );
         p.Message.ShouldContain( "is [Internal]: a client can't send it" );
+        report.Entries.Single( e => e.Path == p.Path ).State.ShouldBe( CKonfEntryState.Refused );
+        report.Entries.Single( e => e.Path == NoTypeScriptPath + ":Cris:Frontier:Types:0" ).State.ShouldBe( CKonfEntryState.Known );
     }
 
     [Test]
