@@ -4,11 +4,11 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The frontiers: their reading and their compiler (CrisFrontier, CrisFrontierCompiler), the Cris types. -->
-    <PackageReference Include="CK.Cris.Engine" Version="3.0.2-0.configurator.0.ci.13" />
+    <PackageReference Include="CK.Cris.Engine" Version="3.0.2-0.configurator.0.ci.15" />
     <!-- The clients of the root party of an App (PartyClientAppBuilderContributor). -->
-    <PackageReference Include="CK.AppIdentity.PartyClient.Engine" Version="4.0.2-0.configurator.0.ci.21" />
+    <PackageReference Include="CK.AppIdentity.PartyClient.Engine" Version="4.0.2-0.configurator.0.ci.22" />
     <!-- The run time filters of the serialization (PocoSerializationLayer). -->
-    <PackageReference Include="CK.Poco.Exchange.Engine" Version="37.0.2-0.configurator.0.ci.13" />
+    <PackageReference Include="CK.Poco.Exchange.Engine" Version="37.0.2-0.configurator.0.ci.14" />
     <ProjectReference Include="..\CK.Cris.PartyClient\CK.Cris.PartyClient.csproj" />
   </ItemGroup>
 </Project>
