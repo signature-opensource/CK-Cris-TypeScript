@@ -3,9 +3,9 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.IO.Authentication.Passkey" Version="3.0.2-0.configurator.0.ci.12" />
+    <PackageReference Include="CK.IO.Authentication.Passkey" Version="3.0.2-0.configurator" />
     <!-- The endpoint executes the passkey commands (the WebAuthn verification is the authentication center's). -->
-    <PackageReference Include="CK.Cris.Authentication.Passkey" Version="3.0.2-0.configurator.0.ci.18" />
+    <PackageReference Include="CK.Cris.Authentication.Passkey" Version="3.0.2-0.configurator" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CK.Cris.AspNet.Authentication\CK.Cris.AspNet.Authentication.csproj" />

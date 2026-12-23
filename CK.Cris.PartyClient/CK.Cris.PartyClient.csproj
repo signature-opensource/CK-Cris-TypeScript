@@ -4,8 +4,8 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The frontier (CrisFrontierConfiguration) and the named frontiers of the App (CrisConfiguration). -->
-    <PackageReference Include="CK.Cris" Version="3.0.2-0.configurator.0.ci.12" />
+    <PackageReference Include="CK.Cris" Version="3.0.2-0.configurator" />
     <!-- The client features (PartyClientFeature, ClientFeatureDriver). -->
-    <PackageReference Include="CK.AppIdentity.PartyClient" Version="4.0.2-0.configurator.0.ci.24" />
+    <PackageReference Include="CK.AppIdentity.PartyClient" Version="4.0.2-0.configurator" />
   </ItemGroup>
 </Project>
