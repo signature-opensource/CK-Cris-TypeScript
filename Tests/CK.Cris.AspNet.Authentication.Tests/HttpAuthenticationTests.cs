@@ -128,7 +128,7 @@ public class HttpAuthenticationTests
         // The authentication center side: its actors (FakeActorDatabase), its tokens and the operations.
         configuration.FirstBinPath.AddFakeAuthCenter();
         // The frontier of the client: its commands and the ones of the TypeScript package of CK.Cris.AspNet.Authentication.
-        // The callback command (IRemoteLoginCallbackCommand) is public but a client never sends it: it is not in the frontier.
+        // The callback command (IRemoteLoginCallbackCommand) is [Internal]: a client never sends it, no frontier of a client has it.
         configuration.FirstBinPath.EnsureTypeScriptConfigurationAspect( target )
                                   .EnsureCrisFrontier( typeof( IWhoAmIQCommand ), typeof( IWhoCallsQCommand ), typeof( IHasAcceptedTokenQCommand ), typeof( IUnsafeCommand ),
                                                        typeof( IBasicLoginCommand ), typeof( IWeakLoginCommand ), typeof( ILogoutSessionCommand ),
@@ -392,10 +392,14 @@ public class HttpAuthenticationTests
     public async Task the_callback_command_cannot_be_sent_by_a_client_Async()
     {
         await using var server = await StartAsync();
-        // It is not exchangeable with the client (not in its frontier): it cannot even be read. The middleware also
-        // refuses it explicitly (a second barrier).
-        var r = await server.Client.PostJsonAsync( "/.cris/auth?TypeFilterName=Client:Client", ToJson( server, Create<IRemoteLoginCallbackCommand>( server, c => { c.State = "s"; c.Code = FakeAuthCenterOperations.RemoteLoginCode; } ) ) );
+        server.Services.GetRequiredService<PocoDirectory>().Create<IRemoteLoginCallbackCommand>().CrisPocoModel.Exposure.ShouldBe( CrisExposure.Internal );
+        var json = ToJson( server, Create<IRemoteLoginCallbackCommand>( server, c => { c.State = "s"; c.Code = FakeAuthCenterOperations.RemoteLoginCode; } ) );
+        // It is not exchangeable with the client (not in its frontier): it cannot even be read.
+        var r = await server.Client.PostJsonAsync( "/.cris/auth?TypeFilterName=Client:Client", json );
         (await r.Content.ReadAsStringAsync()).ShouldContain( """{"result":["CrisResultError",{"isValidationError":true""" );
+        // A caller that is not a client can read it ("AllExchangeable"): it is refused because it is [Internal].
+        r = await server.Client.PostJsonAsync( "/.cris/auth?TypeFilterName=AllExchangeable", json );
+        (await r.Content.ReadAsStringAsync()).ShouldContain( "is not accepted from HTTP." );
         server.Services.GetRequiredService<FakeAuthCenterOperations>().LastCompleteRemote.ShouldBeNull( "The handler has not been reached." );
         // The callback answers GET only.
         using var http = new HttpClient() { BaseAddress = new Uri( server.ServerAddress ) };
