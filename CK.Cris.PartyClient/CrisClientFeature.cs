@@ -39,6 +39,7 @@ public sealed class CrisClientFeature : ClientFeature
 /// <summary>
 /// The configuration model of the "Cris" client feature.
 /// </summary>
+[ConfigurationModel]
 public sealed class CrisClientConfiguration : IConfigurationModel
 {
     /// <summary>
