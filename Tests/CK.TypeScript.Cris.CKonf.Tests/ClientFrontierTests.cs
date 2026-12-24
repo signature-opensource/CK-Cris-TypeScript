@@ -20,6 +20,12 @@ public partial interface IAdminCommand : ICommand
 {
 }
 
+// Its optional field doesn't require the IPingCommand: it stays when the IPingCommand is excluded.
+public partial interface IWrapCommand : ICommand
+{
+    IPingCommand? Inner { get; set; }
+}
+
 public partial interface IRegisteredData : IPoco
 {
     string Name { get; set; }
@@ -61,6 +67,7 @@ public class ClientFrontierTests
             engine.FirstBinPath.Path = TestHelper.BinFolder;
             foreach( var t in new[] { typeof( IPingCommand ),
                                       typeof( IAdminCommand ),
+                                      typeof( IWrapCommand ),
                                       typeof( IGetDataCommand ),
                                       typeof( IRegisteredData ),
                                       typeof( RegisteringPackage ),
@@ -133,6 +140,16 @@ public class ClientFrontierTests
         commands.ShouldNotContain( c => c.EndsWith( "IAdminCommand" ) );
         // The same for a TypeScript client.
         Commands( Analyze( ClientPath, $$"""{ "Types": [ "*, {{Asm}}" ] }""" ) ).ShouldBe( commands );
+    }
+
+    [Test]
+    public void an_excluded_command_that_a_kept_one_references_stays_excluded()
+    {
+        var report = Analyze( NoTypeScriptPath, $$"""{ "Types": [ "*, {{Asm}}" ], "ExcludedTypes": [ "{{NS}}.IPingCommand, {{Asm}}" ] }""" );
+        report.Problems.ShouldBeEmpty();
+        var commands = Commands( report );
+        commands.ShouldContain( c => c.EndsWith( "IWrapCommand" ) );
+        commands.ShouldNotContain( c => c.EndsWith( "IPingCommand" ) );
     }
 
     [Test]

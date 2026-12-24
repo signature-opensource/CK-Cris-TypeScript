@@ -54,7 +54,9 @@ public sealed class CrisClientFrontiers
         var protocol = ProtocolTypes.Select( typeSystem.FindByType ).OfType<IPocoType>();
         var notPublic = typeSystem.AllNonNullableTypes.OfType<IPrimaryPocoType>()
                                                       .Where( p => CrisType.IsCommand( p ) && CrisType.GetExposure( p ) != CrisExposure.Public );
-        return typeSystem.SetManager.EmptyExchangeable.IncludeAndExclude( frontier.NonNullableTypes.Concat( protocol ), notPublic.Concat( narrowing ) );
+        // From the frontier itself: including its types in an empty set would visit their fields again and bring back the
+        // excluded types that the kept ones reference without requiring them (a nullable field).
+        return frontier.IncludeAndExclude( protocol, notPublic.Concat( narrowing ) );
     }
 
     /// <summary>
