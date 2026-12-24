@@ -6,9 +6,9 @@
     <!-- The frontiers: their reading and their compiler (CrisFrontier, CrisFrontierCompiler), the Cris types. -->
     <PackageReference Include="CK.Cris.Engine" Version="3.0.2-0.configurator.1" />
     <!-- The clients of the root party of an App (PartyClientAppBuilderContributor). -->
-    <PackageReference Include="CK.AppIdentity.PartyClient.Engine" Version="4.0.2-0.configurator" />
+    <PackageReference Include="CK.AppIdentity.PartyClient.Engine" Version="4.0.2-0.configurator.1" />
     <!-- The run time filters of the serialization (PocoSerializationLayer). -->
-    <PackageReference Include="CK.Poco.Exchange.Engine" Version="37.0.2-0.configurator" />
+    <PackageReference Include="CK.Poco.Exchange.Engine" Version="37.0.2-0.configurator.1" />
     <ProjectReference Include="..\CK.Cris.PartyClient\CK.Cris.PartyClient.csproj" />
   </ItemGroup>
 </Project>
