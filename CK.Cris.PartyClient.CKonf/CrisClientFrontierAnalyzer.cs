@@ -10,7 +10,9 @@ namespace CK.Setup;
 /// client sends the public commands only, an <c>[Internal]</c> command that the frontier names is refused
 /// (<see cref="CKonfEntryState.Refused"/>) with an error (fix: "RemoveEntry"), as the build finds it (<see cref="CrisClientFrontiers.GetInternalCommands"/>). The preview "Commands"
 /// (<see cref="CrisFrontierAnalyzer.CommandsPreview"/>) becomes the commands of the type set of the client
-/// (<see cref="CrisClientFrontierSection.GetClientSet"/>): its public commands, with the protocol.
+/// (<see cref="CrisClientFrontierSection.GetClientSet"/>): its public commands, with the protocol. The preview "All types"
+/// (<see cref="CrisFrontierAnalyzer.TypesPreview"/>) becomes the types of this set: the ones that every client has (the
+/// protocol) are marked.
 /// </summary>
 public sealed class CrisClientFrontierAnalyzer : ICKonfSectionAnalyzer
 {
@@ -30,6 +32,11 @@ public sealed class CrisClientFrontierAnalyzer : ICKonfSectionAnalyzer
         }
         // The commands that the client sends: its public ones only (with the collect command of the protocol).
         report.RemovePreviews( CrisFrontierAnalyzer.CommandsPreview );
-        CrisFrontierAnalyzer.AddCommandsPreview( report, client.GetClientSet( [] ) );
+        var set = client.GetClientSet( [] );
+        CrisFrontierAnalyzer.AddCommandsPreview( report, set );
+        // The protocol is what a client with an empty frontier has.
+        report.RemovePreviews( CrisFrontierAnalyzer.TypesPreview );
+        var protocol = CrisClientFrontiers.GetClientSet( set.TypeSystem.SetManager.EmptyExchangeable, [] );
+        CrisFrontierAnalyzer.AddTypesPreview( report, set, protocol );
     }
 }

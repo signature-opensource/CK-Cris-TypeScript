@@ -143,6 +143,18 @@ public class ClientFrontierTests
     }
 
     [Test]
+    public void all_the_types_of_a_client_are_listed_and_the_protocol_is_marked()
+    {
+        var report = Analyze( NoTypeScriptPath, $$"""{ "Types": [ "*, {{Asm}}" ] }""" );
+        var types = report.Previews.Where( p => p.Group == CrisFrontierAnalyzer.TypesPreview ).ToList();
+        types.Single( p => p.Text == $"{NS}.IPingCommand" ).Detail.ShouldBe( "Command" );
+        types.Single( p => p.Text == $"{NS}.IRegisteredData" ).Detail.ShouldBe( "PrimaryPoco" );
+        types.Single( p => p.Text == "CK.Cris.ICrisCallResult" ).Detail.ShouldBe( "PrimaryPoco (protocol)" );
+        types.Single( p => p.Text == "CK.Cris.AmbientValues.IAmbientValuesCollectCommand" ).Detail.ShouldBe( "Command (protocol)" );
+        types.ShouldNotContain( p => p.Text == $"{NS}.IAdminCommand" );
+    }
+
+    [Test]
     public void an_excluded_command_that_a_kept_one_references_stays_excluded()
     {
         var report = Analyze( NoTypeScriptPath, $$"""{ "Types": [ "*, {{Asm}}" ], "ExcludedTypes": [ "{{NS}}.IPingCommand, {{Asm}}" ] }""" );

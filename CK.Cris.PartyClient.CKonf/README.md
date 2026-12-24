@@ -14,7 +14,9 @@ the frontiers whose owner is the "Cris" feature of a client (`CrisClientConfigur
   error on its entry, with the fix "RemoveEntry": a client sends
   the public commands only (the ones that a name or a glob brings leave silently, as in the build);
 - the preview "Commands" of CK.Cris.CKonf is replaced by the commands of the type set of the client: its public commands,
-  with the collect command of the protocol (`CKonfReport.RemovePreviews`, `CrisFrontierAnalyzer.AddCommandsPreview`).
+  with the collect command of the protocol (`CKonfReport.RemovePreviews`, `CrisFrontierAnalyzer.AddCommandsPreview`);
+- the preview "All types" is replaced the same way by all the types of this set. The ones that every client has, even
+  with an empty frontier, are marked "(protocol)": the call result, the ambient values and what they bring.
 
 ## The frontier of a client, for the technologies of the clients
 
