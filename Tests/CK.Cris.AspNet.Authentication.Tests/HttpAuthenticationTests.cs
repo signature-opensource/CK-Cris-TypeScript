@@ -147,11 +147,11 @@ public class HttpAuthenticationTests
         return server;
     }
 
-    static string ToJson( RunningAspNetServer server, IPoco command )
+    static string ToJson( RunningAspNetServer server, IPoco command, string typeFilterName = "Client:Client" )
     {
         var w = new ArrayBufferWriter<byte>();
         server.Services.GetRequiredService<PocoDirectory>()
-              .WriteJson( w, command, withType: true, new PocoJsonExportOptions { TypeFilterName = "Client:Client", UseCamelCase = true } );
+              .WriteJson( w, command, withType: true, new PocoJsonExportOptions { TypeFilterName = typeFilterName, UseCamelCase = true } );
         return Encoding.UTF8.GetString( w.WrittenSpan );
     }
 
@@ -393,10 +393,14 @@ public class HttpAuthenticationTests
     {
         await using var server = await StartAsync();
         server.Services.GetRequiredService<PocoDirectory>().Create<IRemoteLoginCallbackCommand>().CrisPocoModel.Exposure.ShouldBe( CrisExposure.Internal );
-        var json = ToJson( server, Create<IRemoteLoginCallbackCommand>( server, c => { c.State = "s"; c.Code = FakeAuthCenterOperations.RemoteLoginCode; } ) );
+        // The filter of the client would write nothing: the request must hold the command.
+        var json = ToJson( server, Create<IRemoteLoginCallbackCommand>( server, c => { c.State = "s"; c.Code = FakeAuthCenterOperations.RemoteLoginCode; } ), "AllExchangeable" );
+        json.ShouldContain( "RemoteLoginCallbackCommand" );
         // It is not exchangeable with the client (not in its frontier): it cannot even be read.
         var r = await server.Client.PostJsonAsync( "/.cris/auth?TypeFilterName=Client:Client", json );
-        (await r.Content.ReadAsStringAsync()).ShouldContain( """{"result":["CrisResultError",{"isValidationError":true""" );
+        var refused = await r.Content.ReadAsStringAsync();
+        refused.ShouldContain( """{"result":["CrisResultError",{"isValidationError":true""" );
+        refused.ShouldNotContain( "is not accepted from HTTP.", customMessage: "It has not been read." );
         // A caller that is not a client can read it ("AllExchangeable"): it is refused because it is [Internal].
         r = await server.Client.PostJsonAsync( "/.cris/auth?TypeFilterName=AllExchangeable", json );
         (await r.Content.ReadAsStringAsync()).ShouldContain( "is not accepted from HTTP." );
