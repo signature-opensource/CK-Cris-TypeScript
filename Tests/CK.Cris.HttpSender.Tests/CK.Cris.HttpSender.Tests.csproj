@@ -15,12 +15,12 @@
     <PackageReference Include="CK.AppIdentity" Version="4.0.2-0.configurator" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.20" />
-    <PackageReference Include="CK.Cris.HttpSender" Version="3.0.2-0.configurator.0.ci.20" />
+    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.21" />
+    <PackageReference Include="CK.Cris.HttpSender" Version="3.0.2-0.configurator.0.ci.21" />
     <!-- This project tests the session commands (the Basic login) and DelayedCommand. -->
-    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.2-0.configurator.0.ci.20" />
-    <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.2-0.configurator.0.ci.20" />
-    <PackageReference Include="CK.Cris.DelayedCommand" Version="3.0.2-0.configurator.0.ci.20" />
+    <PackageReference Include="CK.Cris.Authentication.Basic" Version="3.0.2-0.configurator.0.ci.21" />
+    <PackageReference Include="CK.Testing.Engine.Cris.Authentication" Version="3.0.2-0.configurator.0.ci.21" />
+    <PackageReference Include="CK.Cris.DelayedCommand" Version="3.0.2-0.configurator.0.ci.21" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\CK.Cris.AspNet.Authentication\CK.Cris.AspNet.Authentication.csproj" />
