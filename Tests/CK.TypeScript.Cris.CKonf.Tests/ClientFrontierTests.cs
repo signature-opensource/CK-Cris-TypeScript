@@ -149,7 +149,7 @@ public class ClientFrontierTests
         var types = report.Previews.Where( p => p.Group == CrisFrontierAnalyzer.TypesPreview ).ToList();
         types.Single( p => p.Text == $"{NS}.IPingCommand" ).Detail.ShouldBe( "Command" );
         types.Single( p => p.Text == $"{NS}.IRegisteredData" ).Detail.ShouldBe( "PrimaryPoco" );
-        types.Single( p => p.Text == "CK.Cris.ICrisCallResult" ).Detail.ShouldBe( "PrimaryPoco (protocol)" );
+        types.Single( p => p.Text == "CK.Cris.ICrisResultError" ).Detail.ShouldBe( "PrimaryPoco (protocol)" );
         types.Single( p => p.Text == "CK.Cris.AmbientValues.IAmbientValuesCollectCommand" ).Detail.ShouldBe( "Command (protocol)" );
         types.ShouldNotContain( p => p.Text == $"{NS}.IAdminCommand" );
     }
