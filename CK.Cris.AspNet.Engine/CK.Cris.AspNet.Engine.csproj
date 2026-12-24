@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The routes of the commands (CrisRoutes) and the ICrisRouteImpl generated on them. -->
-    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.0.ci.22" />
+    <PackageReference Include="CK.Cris.Executor.Engine" Version="3.0.2-0.configurator.1" />
     <!-- The engine of the JSON exchange of the Pocos: the model references CK.Poco.Exc.Json. -->
     <PackageReference Include="CK.Poco.Exc.Json.Engine" Version="37.0.2-0.configurator" />
     <!-- The engine of the clients' frontiers: the model references CK.Cris.PartyClient. -->
