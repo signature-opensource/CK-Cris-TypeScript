@@ -111,7 +111,7 @@ auth.actor.actorName; // "Alice"
   refresh is retried with a backoff: 1 s, 2 s, 4 s... at most 30 s (`retryMinDelay`, `retryMaxDelay`), endlessly. The
   server answers a decision when the session has really ended. Coming back online or to the tab (`online`,
   `visibilitychange`) retries at once. If the refresh was executed but its answer lost, the authentication center
-  accepts the previous secrets once (its `RefreshGraceWindow`): the session survives.
+  accepts the previous secrets once (for 1 minute): the session survives.
 - **The last sent session command wins:** the answer of an older one that arrives late (a refresh sent before a logout,
   for instance) is ignored.
 - **The token is cached in `localStorage`** and shared by the tabs (the `storage` event). Every session command rotates
