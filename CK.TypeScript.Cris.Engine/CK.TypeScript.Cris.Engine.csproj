@@ -5,7 +5,7 @@
   <ItemGroup>
     <!-- The TypeScript of the Cris commands, in the TypeScript clients of the App that has the TypeScriptCrisCommandGenerator
          (of CK.TypeScript.Cris), on the frontiers of the clients (CK.Cris.PartyClient.Engine). -->
-    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.2-0.configurator.1.ci.27" />
+    <PackageReference Include="CK.TypeScript.Engine" Version="4.0.2-0.configurator.2" />
     <ProjectReference Include="..\CK.Cris.PartyClient.Engine\CK.Cris.PartyClient.Engine.csproj" />
     <ProjectReference Include="..\CK.TypeScript.Cris\CK.TypeScript.Cris.csproj" />
   </ItemGroup>

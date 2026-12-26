@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The TypeScript technology: its engine extends the TypeScript of the Poco types. -->
-    <PackageReference Include="CK.TypeScript" Version="4.0.2-0.configurator.1.ci.27" />
+    <PackageReference Include="CK.TypeScript" Version="4.0.2-0.configurator.2" />
     <ProjectReference Include="..\CK.Cris.PartyClient\CK.Cris.PartyClient.csproj" />
   </ItemGroup>
 </Project>
