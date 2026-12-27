@@ -69,7 +69,7 @@ public sealed class CrisClientsAttributeImpl : EngineAttributeImpl<ICachedType, 
         // The clients are declared by the root party (the instances of a fleet App share the clients of their template).
         if( !PartyClientAppBuilderContributor.TryReadClients( monitor, check.Parties[0].Resolution.Local.Anchor, out var clients ) ) return null;
         if( clients == null ) return new CrisClientFrontiers( result );
-        var declared = clients.Clients.Where( c => c.Value.Features.TryGetSlot( CrisClientAppBuilderContributor.FeatureName ) is { } s && !PartyConfigurationCheck.IsFalse( s ) )
+        var declared = clients.Clients.Where( c => PartyClientEngineAttributeImpl.GetEnabledFeatures( check, c.Value ).ContainsKey( CrisClientAppBuilderContributor.FeatureName ) )
                                       .ToList();
         if( declared.Count == 0 ) return new CrisClientFrontiers( result );
         if( compiler == null ) return null;
@@ -80,11 +80,10 @@ public sealed class CrisClientsAttributeImpl : EngineAttributeImpl<ICachedType, 
             bool success = true;
             foreach( var (name, client) in declared )
             {
-                var feature = client.Features[CrisClientAppBuilderContributor.FeatureName];
-                var section = feature.TryGetSection( CrisClientAppBuilderContributor.FrontierKey );
+                var section = client.Features.TryGetSlot( CrisClientAppBuilderContributor.FeatureName )?.TryGetSection( CrisClientAppBuilderContributor.FrontierKey );
                 if( section == null )
                 {
-                    monitor.Error( CrisClientAppBuilderContributor.MissingFrontier( feature.Path ) );
+                    monitor.Error( CrisClientAppBuilderContributor.MissingFrontier( $"{client.Features.Owner!.Path}:{CrisClientAppBuilderContributor.FeatureName}" ) );
                     success = false;
                     continue;
                 }
@@ -105,8 +104,7 @@ public sealed class CrisClientsAttributeImpl : EngineAttributeImpl<ICachedType, 
                 }
                 if( frontier.Name is string n
                     && n.Equals( CrisFrontiers.AllExchangeableName, StringComparison.OrdinalIgnoreCase )
-                    && client.Features.TryGetSlot( "Hosting" ) is { } hosting
-                    && !PartyConfigurationCheck.IsFalse( hosting ) )
+                    && PartyClientEngineAttributeImpl.GetEnabledFeatures( check, client ).ContainsKey( "Hosting" ) )
                 {
                     monitor.Warn( $"'{section.Path}' is \"{CrisFrontiers.AllExchangeableName}\": the client '{name}' is served by its party and every public command of the App is in its frontier. Name the commands that it sends (their assembly with \"*, Assembly\")." );
                 }

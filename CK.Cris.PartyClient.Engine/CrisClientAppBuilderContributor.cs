@@ -56,11 +56,11 @@ public sealed class CrisClientAppBuilderContributor : IAppBuilderContributor
         bool success = true;
         foreach( var c in _clients.Clients )
         {
-            if( c.Features.TryGetSlot( FeatureName ) is not { } feature || PartyConfigurationCheck.IsFalse( feature ) ) continue;
-            var section = feature.TryGetSection( FrontierKey );
+            if( !c.HasFeature( FeatureName ) ) continue;
+            var section = c.Features.TryGetSlot( FeatureName )?.TryGetSection( FrontierKey );
             if( section == null )
             {
-                monitor.Error( MissingFrontier( feature.Path ) );
+                monitor.Error( MissingFrontier( $"{c.Configuration.Path}:{FeatureName}" ) );
                 success = false;
                 continue;
             }
